@@ -3,582 +3,1594 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>תאילנד 2027 — App Hub</title>
+  <title>תאילנד 2027 — אפליקציית טיול, מלונות ותקציב</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { heebo: ['Heebo', 'sans-serif'] },
+          colors: {
+            ocean: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              600: '#0d9488',
+              700: '#0f766e',
+              800: '#115e59',
+              900: '#042f2e',
+              950: '#022c22'
+            },
+            sand: {
+              100: '#f7f1e3',
+              200: '#efe0be',
+              300: '#e6c88d',
+              400: '#d4af37',
+              500: '#b8921e'
+            }
+          }
+        }
+      }
+    };
+  </script>
   <style>
-    :root {
-      --bg: #0b1220;
-      --card: #121c30;
-      --card-2: #18253f;
-      --text: #f3f6fb;
-      --muted: #a6b7d4;
-      --accent: #2dd4bf;
-      --accent-2: #38bdf8;
-      --danger: #fb7185;
-      --border: rgba(255,255,255,0.12);
-    }
-    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at top right, #16314d, var(--bg) 55%);
-      color: var(--text);
-      min-height: 100vh;
-      padding: 20px 16px 108px;
+      font-family: 'Heebo', sans-serif;
+      background: linear-gradient(135deg, #f0fdfa 0%, #f8fafc 48%, #fdfbf7 100%);
+      color: #0f172a;
+      overflow-x: hidden;
+      padding-bottom: 5.5rem;
     }
-    .app { max-width: 720px; margin: 0 auto; }
-    .hero {
-      background: linear-gradient(135deg, rgba(45,212,191,0.18), rgba(56,189,248,0.12));
-      border: 1px solid var(--border);
-      border-radius: 24px;
-      padding: 20px;
-      margin-bottom: 16px;
+    .glass-card {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 12px 32px -12px rgba(4, 47, 46, 0.12);
     }
-    .hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
-    .badge {
-      display: inline-block;
-      background: rgba(45,212,191,0.18);
-      color: var(--accent);
-      border: 1px solid rgba(45,212,191,0.35);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
+    .glass-dark {
+      background: rgba(4, 47, 46, 0.68);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
     }
-    h1 { margin: 10px 0 6px; font-size: 26px; }
-    .sub { color: var(--muted); margin: 0; font-size: 14px; line-height: 1.55; }
-    .hub-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 10px;
-      margin-bottom: 16px;
+    .hero-bg {
+      background:
+        linear-gradient(180deg, rgba(2, 44, 34, 0.80) 0%, rgba(15, 118, 110, 0.86) 100%),
+        radial-gradient(circle at top right, rgba(212, 175, 55, 0.28), transparent 50%),
+        url('https://images.unsplash.com/photo-1552465011-b4e21bf6e79a?auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;
     }
-    .tile {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 14px;
-      text-align: right;
-      color: var(--text);
-      cursor: pointer;
-      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    .pill-active {
+      background: linear-gradient(135deg, #0d9488, #115e59);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(13, 148, 136, 0.32);
     }
-    .tile:hover, .tile.active {
-      transform: translateY(-2px);
-      border-color: var(--accent);
-      background: var(--card-2);
+    .hub-tile {
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
     }
-    .icon { font-size: 24px; display: block; margin-bottom: 6px; }
-    .tile-title { font-weight: 700; font-size: 15px; display: block; }
-    .tile-desc { color: var(--muted); font-size: 11px; margin-top: 3px; display: block; }
-    .panel {
-      display: none;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 16px;
+    .hub-tile:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 18px 34px -14px rgba(4, 47, 46, 0.22);
     }
-    .panel.active { display: block; }
-    .photo-card {
-      position: relative;
-      border-radius: 18px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      margin-bottom: 12px;
-      background: var(--card-2);
+    .hub-tile:active {
+      transform: scale(0.97);
     }
-    .photo-card svg { display: block; width: 100%; height: 150px; }
-    .photo-overlay {
-      position: absolute;
-      inset: auto 0 0 0;
-      padding: 12px 14px;
-      background: linear-gradient(to top, rgba(8,14,26,0.92), rgba(8,14,26,0.1));
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      gap: 8px;
+    .view-section {
+      animation: fadeSlideIn 0.28s ease-out;
     }
-    .photo-title { font-weight: 800; font-size: 16px; }
-    .photo-sub { font-size: 12px; color: var(--muted); }
-    .item {
-      background: rgba(255,255,255,0.03);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
-      margin-bottom: 10px;
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
     }
-    .item-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 700; flex-wrap: wrap; }
-    .pill {
-      font-size: 12px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(56,189,248,0.14);
-      color: var(--accent-2);
-      border: 1px solid rgba(56,189,248,0.3);
+    .img-fallback {
+      background: linear-gradient(135deg, #0f766e 0%, #115e59 55%, #d4af37 140%);
     }
-    .item-sub { color: var(--muted); font-size: 13px; margin-top: 6px; line-height: 1.45; }
-    .filter-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
-    .chip {
-      border: 1px solid var(--border);
-      background: var(--card-2);
-      color: var(--muted);
-      border-radius: 999px;
-      padding: 7px 12px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
+    .task-done .task-label {
+      text-decoration: line-through;
+      color: #64748b;
     }
-    .chip.active { background: rgba(45,212,191,0.18); color: var(--accent); border-color: var(--accent); }
-    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
-    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
-    .field input, .field select {
-      width: 100%;
-      padding: 11px 12px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--card-2);
-      color: var(--text);
-      font-size: 15px;
+    .bottom-nav-active {
+      color: #0d9488;
+      font-weight: 800;
     }
-    .kpi-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 12px 0 16px; }
-    .kpi {
-      background: rgba(255,255,255,0.03);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-      text-align: center;
-    }
-    .kpi .v { font-size: 17px; font-weight: 800; color: var(--accent); }
-    .kpi .l { font-size: 11px; color: var(--muted); margin-top: 4px; }
-    .expense-form {
-      display: grid;
-      grid-template-columns: 1.5fr 1fr 1fr auto;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-    .btn {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 11px 14px;
-      font-weight: 700;
-      cursor: pointer;
-      color: var(--bg);
-      background: var(--accent);
-    }
-    .btn-ghost {
-      background: transparent;
-      color: var(--muted);
-      font-size: 12px;
-      padding: 8px 12px;
-    }
-    .expense-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      padding: 11px 12px;
-      border-radius: 12px;
-      background: rgba(255,255,255,0.03);
-      border: 1px solid var(--border);
-      margin-bottom: 8px;
-      font-size: 14px;
-    }
-    .del-btn {
-      background: transparent;
-      border: none;
-      color: var(--danger);
-      font-weight: 700;
-      cursor: pointer;
-      padding: 4px 8px;
-    }
-    .check-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 13px;
-      border-radius: 14px;
-      background: rgba(255,255,255,0.03);
-      border: 1px solid var(--border);
-      margin-bottom: 8px;
-      cursor: pointer;
-    }
-    .check-row input { width: 19px; height: 19px; accent-color: var(--accent); }
-    .done { text-decoration: line-through; color: var(--muted); }
-    .nav {
-      position: fixed;
-      bottom: 12px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: min(680px, calc(100% - 24px));
-      background: rgba(15,24,42,0.94);
-      backdrop-filter: blur(14px);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      padding: 6px;
-      gap: 4px;
-      z-index: 20;
-    }
-    .nav button {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      padding: 9px 4px;
-      border-radius: 14px;
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .nav button.active { background: var(--card-2); color: var(--accent); }
-    @media (max-width: 600px) {
-      .hub-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .expense-form { grid-template-columns: 1fr 1fr; }
-      .expense-form .btn { grid-column: span 2; }
-      .kpi-grid { grid-template-columns: 1fr; }
+    .bottom-nav-active .nav-icon-wrap {
+      background: #ccfbf1;
+      color: #0f766e;
     }
   </style>
 </head>
-<body>
-  <div class="app">
-    <section class="hero">
-      <div class="hero-top">
-        <div>
-          <span class="badge">THAILAND 2027</span>
-          <h1>תאילנד 2027 — App Hub</h1>
-        </div>
-        <div style="font-size:34px;" aria-hidden="true">🏝️</div>
-      </div>
-      <p class="sub">ניהול משותף לרון, דותן והצוות · ביטול חינם במלונות עד 17.01.2027 · מלונות, אטרקציות, סימולציית תקציב ושער דולר.</p>
-    </section>
-
-    <div class="hub-grid">
-      <button class="tile active" data-tab="stays" onclick="switchTab('stays')">
-        <span class="icon">🏨</span>
-        <span class="tile-title">מלונות ויעדים</span>
-        <span class="tile-desc">קוסמוי · קופנגן · פוקט</span>
-      </button>
-      <button class="tile" data-tab="attractions" onclick="switchTab('attractions')">
-        <span class="icon">🌴</span>
-        <span class="tile-title">אטרקציות</span>
-        <span class="tile-desc">חופים, סירות וחיי לילה</span>
-      </button>
-      <button class="tile" data-tab="flights" onclick="switchTab('flights')">
-        <span class="icon">✈️</span>
-        <span class="tile-title">טיסות ומעברים</span>
-        <span class="tile-desc">אל על, טיסות פנים ומעבורות</span>
-      </button>
-      <button class="tile" data-tab="budget" onclick="switchTab('budget')">
-        <span class="icon">💳</span>
-        <span class="tile-title">תקציב וסימולציה</span>
-        <span class="tile-desc">עלות ליום, USD/ILS ופיצול</span>
-      </button>
-      <button class="tile" data-tab="checklist" onclick="switchTab('checklist')">
-        <span class="icon">✅</span>
-        <span class="tile-title">צ׳ק-ליסט</span>
-        <span class="tile-desc">דרכונים, ביטוח ואישורים</span>
-      </button>
-    </div>
-
-    <section id="stays" class="panel active">
-      <div class="photo-card">
-        <svg viewBox="0 0 720 180" preserveAspectRatio="xMidYMid slice">
-          <defs>
-            <linearGradient id="gSamui" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#0f766e" />
-              <stop offset="60%" stop-color="#0284c7" />
-              <stop offset="100%" stop-color="#1e1b4b" />
-            </linearGradient>
-          </defs>
-          <rect width="720" height="180" fill="url(#gSamui)" />
-          <circle cx="590" cy="48" r="38" fill="rgba(253,224,71,0.35)" />
-          <path d="M0 132 Q180 100 360 132 T720 128 L720 180 L0 180 Z" fill="rgba(45,212,191,0.35)" />
-        </svg>
-        <div class="photo-overlay">
-          <div>
-            <div class="photo-title">קוסמוי · קופנגן · פוקט</div>
-            <div class="photo-sub">ביטול חינם במלונות עד 17.01.2027</div>
-          </div>
-          <span class="pill">מסלול איים</span>
-        </div>
-      </div>
-      <div class="item">
-        <div class="item-head"><span>🌊 קוסמוי — Ark Bar / Avani</span><span class="pill">ביטול חינם עד 17.01</span></div>
-        <div class="item-sub">בסיס פתיחה לחופים, ביץ׳ קלאב ויציאה למעבורת.</div>
-      </div>
-      <div class="item">
-        <div class="item-head"><span>🌴 קופנגן — Ventus</span><span class="pill">ביטול חינם עד 17.01</span></div>
-        <div class="item-sub">חופים שקטים, סירות וטיולי יום בין המפרצים.</div>
-      </div>
-      <div class="item">
-        <div class="item-head"><span>🌅 פוקט — Four Points</span><span class="pill">ביטול חינם עד 17.01</span></div>
-        <div class="item-sub">סיום הטיול וחיבור נוח לטיסות החזור.</div>
-      </div>
-    </section>
-
-    <section id="attractions" class="panel">
-      <div class="photo-card">
-        <svg viewBox="0 0 720 180" preserveAspectRatio="xMidYMid slice">
-          <defs>
-            <linearGradient id="gAttr" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stop-color="#f97316" />
-              <stop offset="55%" stop-color="#ec4899" />
-              <stop offset="100%" stop-color="#0ea5e9" />
-            </linearGradient>
-          </defs>
-          <rect width="720" height="180" fill="url(#gAttr)" />
-          <circle cx="130" cy="52" r="46" fill="rgba(255,255,255,0.2)" />
-          <path d="M0 140 Q240 105 480 142 T720 130 L720 180 L0 180 Z" fill="rgba(11,18,32,0.45)" />
-        </svg>
-        <div class="photo-overlay">
-          <div>
-            <div class="photo-title">אטרקציות וחוויות</div>
-            <div class="photo-sub">סמן מה נסגר ומה בתכנון (נשמר אוטומטית)</div>
-          </div>
-          <span class="pill" id="attrCount">0/6</span>
-        </div>
-      </div>
-
-      <div class="filter-row">
-        <button class="chip active" data-zone="all" onclick="filterAttr('all')">הכל</button>
-        <button class="chip" data-zone="samui" onclick="filterAttr('samui')">קוסמוי</button>
-        <button class="chip" data-zone="phangan" onclick="filterAttr('phangan')">קופנגן</button>
-        <button class="chip" data-zone="phuket" onclick="filterAttr('phuket')">פוקט</button>
-      </div>
-
-      <div id="attrList"></div>
-    </section>
-
-    <section id="flights" class="panel">
-      <div class="item">
-        <div class="item-head"><span>🛫 הלוך וחזור — אל על + חיבור</span><span class="pill">למעקב</span></div>
-        <div class="item-sub">לוודא מרווח קונקשן, כבודה ומושבים צמודים.</div>
-      </div>
-      <div class="item">
-        <div class="item-head"><span>🚤 מעברים בין האיים</span><span class="pill">מעבורת / טיסת פנים</span></div>
-        <div class="item-sub">לתאם העברות מהמזח או משדה התעופה למלון מראש.</div>
-      </div>
-    </section>
-
-    <section id="budget" class="panel">
-      <div class="grid-2">
-        <div class="field">
-          <label for="usdRate">שער דולר (₪ ל-$1)</label>
-          <input id="usdRate" type="number" step="0.01" value="3.65" oninput="calcBudget()" />
-        </div>
-        <div class="field">
-          <label for="days">מספר ימים</label>
-          <input id="days" type="number" min="1" value="14" oninput="calcBudget()" />
-        </div>
-        <div class="field">
-          <label for="people">מספר נוסעים</label>
-          <input id="people" type="number" min="1" value="3" oninput="calcBudget()" />
-        </div>
-        <div class="field">
-          <label for="dailyUsd">תקציב יומי משוער לאדם ($)</label>
-          <input id="dailyUsd" type="number" min="0" value="120" oninput="calcBudget()" />
-        </div>
-      </div>
-      <div class="field">
-        <label for="fixedIls">טיסות + מלונות קבועים (₪ סה״כ לקבוצה)</label>
-        <input id="fixedIls" type="number" min="0" value="24000" oninput="calcBudget()" />
-      </div>
-
-      <div class="kpi-grid">
-        <div class="kpi"><div class="v" id="perDayIls">₪0</div><div class="l">עלות ליום (קבוצה)</div></div>
-        <div class="kpi"><div class="v" id="totalIls">₪0</div><div class="l">סה״כ משוער (₪)</div></div>
-        <div class="kpi"><div class="v" id="perPersonIls">₪0</div><div class="l">חלק לאדם (₪)</div></div>
-      </div>
-
-      <div class="item-head" style="margin-bottom:8px;">
-        <span>🧾 הוצאות בפועל (<span id="expensesTotal">₪0</span>)</span>
-        <button class="btn btn-ghost" onclick="resetState()">איפוס נתונים</button>
-      </div>
-      <div class="expense-form">
-        <input id="expTitle" type="text" placeholder="תיאור (למשל מעבורת)" style="padding:10px;border-radius:12px;border:1px solid var(--border);background:var(--card-2);color:var(--text);" />
-        <input id="expAmount" type="number" min="0" step="1" placeholder="סכום" style="padding:10px;border-radius:12px;border:1px solid var(--border);background:var(--card-2);color:var(--text);" />
-        <select id="expCurrency" style="padding:10px;border-radius:12px;border:1px solid var(--border);background:var(--card-2);color:var(--text);">
-          <option value="ILS">₪</option>
-          <option value="USD">$</option>
-        </select>
-        <button class="btn" onclick="addExpense()">הוסף</button>
-      </div>
-      <div id="expensesList"></div>
-    </section>
-
-    <section id="checklist" class="panel">
-      <label class="check-row"><input type="checkbox" data-key="c1" onchange="saveChecks()" /><span>לוודא תוקף דרכון (לפחות 6 חודשים)</span></label>
-      <label class="check-row"><input type="checkbox" data-key="c2" onchange="saveChecks()" /><span>לבדוק מועד אחרון לביטול חינם (17.01.2027)</span></label>
-      <label class="check-row"><input type="checkbox" data-key="c3" onchange="saveChecks()" /><span>להוציא ביטוח נסיעות + הרחבות</span></label>
-      <label class="check-row"><input type="checkbox" data-key="c4" onchange="saveChecks()" /><span>לשמור את האתר במסך הבית באייפון</span></label>
-    </section>
+<body class="antialiased">
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-[150] hidden items-center gap-2 bg-ocean-900 text-white px-5 py-3 rounded-full shadow-2xl border border-teal-400/40 text-sm font-bold whitespace-nowrap">
+    <i class="fa-solid fa-circle-check text-emerald-400"></i>
+    <span id="toast-text">בוצע</span>
   </div>
 
-  <nav class="nav" aria-label="ניווט ראשי">
-    <button class="active" data-nav="stays" onclick="switchTab('stays')">🏨 מלונות</button>
-    <button data-nav="attractions" onclick="switchTab('attractions')">🌴 אטרקציות</button>
-    <button data-nav="flights" onclick="switchTab('flights')">✈️ טיסות</button>
-    <button data-nav="budget" onclick="switchTab('budget')">💳 תקציב</button>
-    <button data-nav="checklist" onclick="switchTab('checklist')">✅ צ׳ק</button>
+  <!-- Sticky Top App Bar -->
+  <nav class="sticky top-0 z-50 glass-card border-b border-teal-900/10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="flex items-center justify-between h-16 gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button type="button" id="top-back-btn" class="hidden w-9 h-9 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 items-center justify-center transition shrink-0" title="חזרה לדף הבית">
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+          <button type="button" data-view="home" class="app-nav-trigger flex items-center gap-2.5 shrink-0">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-500 to-ocean-900 flex items-center justify-center text-white shadow-md">
+              <i class="fa-solid fa-umbrella-beach"></i>
+            </div>
+            <div class="text-right">
+              <div class="font-extrabold text-base text-ocean-900 leading-tight">תאילנד <span class="text-teal-600">2027</span></div>
+              <div id="top-view-subtitle" class="text-[11px] font-semibold text-slate-500 leading-tight">דף הבית</div>
+            </div>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button type="button" id="show-all-btn" class="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold px-3.5 py-2 rounded-full bg-white border border-slate-200 text-slate-700 hover:bg-teal-50 hover:text-teal-800 transition">
+            <i class="fa-solid fa-layer-group"></i>
+            <span>הצג הכל</span>
+          </button>
+          <button type="button" data-view="budget" class="app-nav-trigger bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-full transition shadow-md flex items-center gap-2 shrink-0">
+            <i class="fa-solid fa-wallet"></i>
+            <span>תקציב</span>
+          </button>
+        </div>
+      </div>
+    </div>
   </nav>
 
-  <script>
-    const STORAGE_KEY = 'thailand_2027_state_v3';
-    const ATTRACTIONS = [
-      { id: 'a1', zone: 'samui', title: '🏖️ ביץ׳ קלאב ושקיעה בצ׳אוונג', sub: 'קוסמוי · מוזיקה, אוכל וים' },
-      { id: 'a2', zone: 'samui', title: '🚤 שייט לאנג טונג (Ang Thong)', sub: 'קוסמוי · תצפיות, קיאקים ושנורקל' },
-      { id: 'a3', zone: 'phangan', title: '🌅 חופי מערב ושקיעה בקופנגן', sub: 'קופנגן · ברים על החוף וטיול קטנוע' },
-      { id: 'a4', zone: 'phangan', title: '⛵ סירה פרטית למפרצים נסתרים', sub: 'קופנגן · עצירות שחייה ביום' },
-      { id: 'a5', zone: 'phuket', title: '🏝️ שייט לפי-פי / מפרץ פאנג נגה', sub: 'פוקט · יום שייט מלא' },
-      { id: 'a6', zone: 'phuket', title: '🌃 שוק לילה ורוף-טופ בפוקט', sub: 'פוקט · ערב סיום לטיול' }
-    ];
+  <!-- Hero Header -->
+  <header id="app-hero" class="hero-bg text-white relative overflow-hidden pt-10 pb-14 sm:pt-14 sm:pb-16">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 text-center">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass-dark text-sand-300 text-xs sm:text-sm font-semibold mb-4">
+        <i class="fa-solid fa-plane-departure"></i>
+        <span>18 בינואר – 3 בפברואר 2027 • מסלול האיים</span>
+      </div>
+      <h1 class="text-3xl sm:text-5xl font-black tracking-tight mb-2">תאילנד 2027</h1>
+      <p class="text-sm sm:text-base text-teal-50/90 max-w-xl mx-auto mb-6">כל הטיסות, המלונות, המעבורות, ההמלצות, התקציב והצ'ק-ליסט — במקום אחד.</p>
 
-    let expenses = [];
-    let attrDone = {};
-    let currentZone = 'all';
-
-    function switchTab(tab) {
-      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-      document.querySelectorAll('.tile').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
-      document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('active', b.dataset.nav === tab));
-      document.getElementById(tab).classList.add('active');
-    }
-
-    function filterAttr(zone) {
-      currentZone = zone;
-      document.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c.dataset.zone === zone));
-      renderAttractions();
-    }
-
-    function toggleAttr(id) {
-      attrDone[id] = !attrDone[id];
-      renderAttractions();
-      saveState();
-    }
-
-    function renderAttractions() {
-      const filtered = currentZone === 'all' ? ATTRACTIONS : ATTRACTIONS.filter(a => a.zone === currentZone);
-      const doneCount = ATTRACTIONS.filter(a => attrDone[a.id]).length;
-      document.getElementById('attrCount').textContent = `${doneCount}/${ATTRACTIONS.length}`;
-      document.getElementById('attrList').innerHTML = filtered.map(a => `
-        <label class="check-row">
-          <input type="checkbox" ${attrDone[a.id] ? 'checked' : ''} onchange="toggleAttr('${a.id}')" />
-          <div>
-            <div class="${attrDone[a.id] ? 'done' : ''}" style="font-weight:700;">${a.title}</div>
-            <div class="item-sub" style="margin-top:2px;">${a.sub}</div>
+      <!-- Live Countdown -->
+      <div class="max-w-md mx-auto mb-6">
+        <p class="text-[11px] text-sand-300 mb-2 font-bold">ספירה לאחור להמראה • 18/01/2027 בשעה 20:20 (שעון ישראל)</p>
+        <div class="grid grid-cols-4 gap-2.5">
+          <div class="glass-dark rounded-2xl py-2.5 px-2">
+            <div id="cd-days" class="text-xl sm:text-3xl font-extrabold">--</div>
+            <div class="text-[11px] text-teal-100">ימים</div>
           </div>
-        </label>
-      `).join('');
-    }
+          <div class="glass-dark rounded-2xl py-2.5 px-2">
+            <div id="cd-hours" class="text-xl sm:text-3xl font-extrabold">--</div>
+            <div class="text-[11px] text-teal-100">שעות</div>
+          </div>
+          <div class="glass-dark rounded-2xl py-2.5 px-2">
+            <div id="cd-minutes" class="text-xl sm:text-3xl font-extrabold">--</div>
+            <div class="text-[11px] text-teal-100">דקות</div>
+          </div>
+          <div class="glass-dark rounded-2xl py-2.5 px-2">
+            <div id="cd-seconds" class="text-xl sm:text-3xl font-extrabold text-sand-300">--</div>
+            <div class="text-[11px] text-teal-100">שניות</div>
+          </div>
+        </div>
+      </div>
 
-    function fmtIls(n) {
-      return '₪' + Math.round(n || 0).toLocaleString('he-IL');
-    }
+      <!-- Compact Live KPI Pills -->
+      <div class="flex flex-wrap justify-center items-center gap-2.5 text-xs sm:text-sm font-bold">
+        <button type="button" data-view="budget" class="app-nav-trigger glass-dark hover:bg-white/15 px-4 py-2 rounded-full flex items-center gap-2 transition">
+          <span class="text-teal-200">תקציב כולל לאדם:</span>
+          <span id="hero-kpi-total" class="text-sand-300 font-black">₪18,681</span>
+        </button>
+        <button type="button" data-view="budget" class="app-nav-trigger glass-dark hover:bg-white/15 px-4 py-2 rounded-full flex items-center gap-2 transition">
+          <span class="text-emerald-300">●</span>
+          <span>שולם: <strong id="hero-kpi-paid">₪10,786</strong></span>
+        </button>
+        <button type="button" data-view="budget" class="app-nav-trigger glass-dark hover:bg-white/15 px-4 py-2 rounded-full flex items-center gap-2 transition">
+          <span class="text-amber-300">●</span>
+          <span>יתרה: <strong id="hero-kpi-unpaid">₪470</strong></span>
+        </button>
+      </div>
+    </div>
+  </header>
 
-    function getRate() {
-      return parseFloat(document.getElementById('usdRate').value) || 0;
-    }
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 pt-8 space-y-12">
+    <!-- HOME APP HUB -->
+    <section id="view-home" class="view-section">
+      <div class="flex items-center justify-between mb-5">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-black text-ocean-900">בחר אזור בטיול</h2>
+          <p class="text-xs sm:text-sm text-slate-500">לחץ על כל אייקון כדי להיכנס ישירות למסך הייעודי</p>
+        </div>
+        <button type="button" id="home-show-all-btn" class="sm:hidden text-xs font-bold text-teal-700 bg-teal-50 px-3 py-1.5 rounded-full border border-teal-200">
+          הצג הכל
+        </button>
+      </div>
 
-    function addExpense() {
-      const title = document.getElementById('expTitle').value.trim();
-      const amount = parseFloat(document.getElementById('expAmount').value);
-      const currency = document.getElementById('expCurrency').value;
-      if (!title || !amount || amount <= 0) return;
-      expenses.push({ id: Date.now(), title, amount, currency });
-      document.getElementById('expTitle').value = '';
-      document.getElementById('expAmount').value = '';
-      renderExpenses();
-      calcBudget();
-    }
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5 mb-8">
+        <button type="button" data-view="flights" class="app-nav-trigger hub-tile glass-card rounded-3xl p-5 text-right flex flex-col justify-between min-h-[145px]">
+          <div class="w-12 h-12 rounded-2xl bg-sky-100 text-sky-700 flex items-center justify-center text-2xl shadow-sm">✈️</div>
+          <div class="mt-4">
+            <div class="font-black text-base text-ocean-900">טיסות והזמנות</div>
+            <div class="text-xs text-slate-500 mt-0.5">4 טיסות • מספרי הזמנה</div>
+          </div>
+        </button>
 
-    function removeExpense(id) {
-      expenses = expenses.filter(e => e.id !== id);
-      renderExpenses();
-      calcBudget();
-    }
+        <button type="button" data-view="hotels" class="app-nav-trigger hub-tile glass-card rounded-3xl p-5 text-right flex flex-col justify-between min-h-[145px]">
+          <div class="w-12 h-12 rounded-2xl bg-teal-100 text-teal-700 flex items-center justify-center text-2xl shadow-sm">🏨</div>
+          <div class="mt-4">
+            <div class="font-black text-base text-ocean-900">מלונות ואטרקציות</div>
+            <div class="text-xs text-slate-500 mt-0.5">4 מלונות + Yuna Beach</div>
+          </div>
+        </button>
 
-    function renderExpenses() {
-      const rate = getRate();
-      const list = document.getElementById('expensesList');
-      let sumIls = 0;
-      list.innerHTML = expenses.map(e => {
-        const ils = e.currency === 'USD' ? e.amount * rate : e.amount;
-        sumIls += ils;
-        const orig = e.currency === 'USD' ? `$${e.amount.toLocaleString('he-IL')} (${fmtIls(ils)})` : fmtIls(e.amount);
-        return `<div class="expense-row"><span>${e.title} · <strong>${orig}</strong></span><button class="del-btn" onclick="removeExpense(${e.id})" aria-label="מחק">✕</button></div>`;
-      }).join('');
-      document.getElementById('expensesTotal').textContent = fmtIls(sumIls);
-      return sumIls;
-    }
+        <button type="button" data-view="transport" class="app-nav-trigger hub-tile glass-card rounded-3xl p-5 text-right flex flex-col justify-between min-h-[145px]">
+          <div class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-2xl shadow-sm">⛴️</div>
+          <div class="mt-4">
+            <div class="font-black text-base text-ocean-900">תחבורה ומעברים</div>
+            <div class="text-xs text-slate-500 mt-0.5">מעבורות, השכרה ומחירים</div>
+          </div>
+        </button>
 
-    function calcBudget() {
-      const rate = getRate();
-      const days = Math.max(1, parseFloat(document.getElementById('days').value) || 1);
-      const people = Math.max(1, parseFloat(document.getElementById('people').value) || 1);
-      const dailyUsd = parseFloat(document.getElementById('dailyUsd').value) || 0;
-      const fixedIls = parseFloat(document.getElementById('fixedIls').value) || 0;
-      const actualIls = renderExpenses();
+        <button type="button" data-view="recommendations" class="app-nav-trigger hub-tile glass-card rounded-3xl p-5 text-right flex flex-col justify-between min-h-[145px]">
+          <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-2xl shadow-sm">🌴</div>
+          <div class="mt-4">
+            <div class="font-black text-base text-ocean-900">המלצות עם תמונות</div>
+            <div class="text-xs text-slate-500 mt-0.5">קוסמוי • קופנגן • פוקט</div>
+          </div>
+        </button>
 
-      const variableIls = days * people * dailyUsd * rate;
-      const totalIls = fixedIls + variableIls + actualIls;
-      const perDayIls = totalIls / days;
-      const perPersonIls = totalIls / people;
+        <button type="button" data-view="budget" class="app-nav-trigger hub-tile glass-card rounded-3xl p-5 text-right flex flex-col justify-between min-h-[145px]">
+          <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl shadow-sm">💳</div>
+          <div class="mt-4">
+            <div class="font-black text-base text-ocean-900">תקציב ותשלומים</div>
+            <div class="text-xs text-slate-500 mt-0.5">מעקב חי + סימולטור מחיה</div>
+          </div>
+        </button>
 
-      document.getElementById('perDayIls').textContent = fmtIls(perDayIls);
-      document.getElementById('totalIls').textContent = fmtIls(totalIls);
-      document.getElementById('perPersonIls').textContent = fmtIls(perPersonIls);
-      saveState();
-    }
+        <button type="button" data-view="timeline" class="app-nav-trigger hub-tile glass-card rounded-3xl p-5 text-right flex flex-col justify-between min-h-[145px]">
+          <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-700 flex items-center justify-center text-2xl shadow-sm">🗓️</div>
+          <div class="mt-4">
+            <div class="font-black text-base text-ocean-900">לוח זמנים</div>
+            <div class="text-xs text-slate-500 mt-0.5">סדר כרונולוגי מלא</div>
+          </div>
+        </button>
 
-    function saveChecks() {
-      document.querySelectorAll('#checklist input').forEach(input => {
-        input.nextElementSibling.classList.toggle('done', input.checked);
-      });
-      saveState();
-    }
+        <button type="button" data-view="checklist" class="app-nav-trigger hub-tile glass-card rounded-3xl p-5 text-right flex flex-col justify-between min-h-[145px]">
+          <div class="w-12 h-12 rounded-2xl bg-violet-100 text-violet-700 flex items-center justify-center text-2xl shadow-sm">✅</div>
+          <div class="mt-4">
+            <div class="font-black text-base text-ocean-900">צ'ק-ליסט</div>
+            <div id="hub-checklist-sub" class="text-xs text-slate-500 mt-0.5">לפני הטיסה • נשמר</div>
+          </div>
+        </button>
 
-    function saveState() {
-      const checks = {};
-      document.querySelectorAll('#checklist input').forEach(i => checks[i.dataset.key] = i.checked);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({
-        usdRate: document.getElementById('usdRate').value,
-        days: document.getElementById('days').value,
-        people: document.getElementById('people').value,
-        dailyUsd: document.getElementById('dailyUsd').value,
-        fixedIls: document.getElementById('fixedIls').value,
-        expenses,
-        attrDone,
-        checks
-      }));
-    }
+        <button type="button" data-view="all" class="app-nav-trigger hub-tile glass-card rounded-3xl p-5 text-right flex flex-col justify-between min-h-[145px] border-2 border-teal-500/20 bg-gradient-to-br from-teal-50/90 to-white">
+          <div class="w-12 h-12 rounded-2xl bg-ocean-900 text-sand-300 flex items-center justify-center text-xl shadow-sm">
+            <i class="fa-solid fa-layer-group"></i>
+          </div>
+          <div class="mt-4">
+            <div class="font-black text-base text-ocean-900">הצג הכל</div>
+            <div class="text-xs text-slate-500 mt-0.5">כל המסכים ברצף אחד</div>
+          </div>
+        </button>
+      </div>
 
-    function resetState() {
-      localStorage.removeItem(STORAGE_KEY);
-      location.reload();
-    }
+      <!-- Quick Action Strip -->
+      <div class="glass-card rounded-3xl p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-r-4 border-amber-500">
+        <div class="flex items-start gap-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
+            <i class="fa-solid fa-bell"></i>
+          </div>
+          <div>
+            <div class="font-extrabold text-sm text-ocean-900">תזכורת ביטול ותשלום</div>
+            <div class="text-xs text-slate-600 mt-0.5">מלון <strong>ARKbar Beach Club</strong> (₪470 לאדם) — מועד ביטול אחרון <strong>04/01/2027</strong>. טרם סומן כשולם.</div>
+          </div>
+        </div>
+        <button type="button" data-view="budget" class="app-nav-trigger bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition shrink-0 shadow">
+          מעבר לתקציב ועדכון
+        </button>
+      </div>
+    </section>
 
-    (function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const s = JSON.parse(raw);
-          ['usdRate','days','people','dailyUsd','fixedIls'].forEach(k => {
-            if (s[k] !== undefined) document.getElementById(k).value = s[k];
-          });
-          if (Array.isArray(s.expenses)) expenses = s.expenses;
-          if (s.attrDone && typeof s.attrDone === 'object') attrDone = s.attrDone;
-          if (s.checks) {
-            document.querySelectorAll('#checklist input').forEach(i => {
-              if (s.checks[i.dataset.key] !== undefined) {
-                i.checked = s.checks[i.dataset.key];
-                i.nextElementSibling.classList.toggle('done', i.checked);
-              }
-            });
+    <!-- FLIGHTS VIEW -->
+    <section id="view-flights" class="view-section hidden">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-6 gap-2">
+        <div>
+          <span class="text-teal-700 font-bold text-xs uppercase">כרטיסים ואסמכתאות</span>
+          <h2 class="text-2xl sm:text-3xl font-black text-ocean-900">טיסות והזמנות</h2>
+        </div>
+        <p class="text-slate-600 text-xs sm:text-sm">4 טיסות מלאות כולל קונקשן בבנגקוק (~6 שעות ו-45 דקות) והעתקת קוד בלחיצה.</p>
+      </div>
+      <div id="flights-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+    </section>
+
+    <!-- HOTELS & ATTRACTIONS VIEW -->
+    <section id="view-hotels" class="view-section hidden">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-6 gap-2">
+        <div>
+          <span class="text-teal-700 font-bold text-xs uppercase">לינה ומועדוני חוף</span>
+          <h2 class="text-2xl sm:text-3xl font-black text-ocean-900">מלונות ואטרקציות</h2>
+        </div>
+        <p class="text-slate-600 text-xs sm:text-sm">4 מלונות לאורך המסלול + Yuna Beach בפוקט (29/01/2027 בשעה 14:00).</p>
+      </div>
+      <div id="hotels-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+    </section>
+
+    <!-- TRANSPORT, FERRIES & RENTALS VIEW -->
+    <section id="view-transport" class="view-section hidden">
+      <div class="flex flex-col md:flex-row md:items-end justify-between mb-6 gap-4">
+        <div>
+          <span class="text-teal-700 font-bold text-xs uppercase">לוגיסטיקה, מעבורות והשכרה</span>
+          <h2 class="text-2xl sm:text-3xl font-black text-ocean-900">תחבורה ומעברים</h2>
+        </div>
+        <button type="button" id="transport-add-expense-btn" class="bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl transition shadow-md flex items-center gap-2 self-start md:self-auto">
+          <i class="fa-solid fa-plus"></i>
+          <span>הוסף הוצאת מעבורת/נסיעה לתקציב</span>
+        </button>
+      </div>
+
+      <div id="transport-tabs" class="flex flex-wrap gap-2 mb-6">
+        <button type="button" data-tr="transfers" class="tr-tab px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold pill-active">מעברים בין איים</button>
+        <button type="button" data-tr="samui" class="tr-tab px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-white text-slate-700 border border-slate-200">קוסמוי</button>
+        <button type="button" data-tr="phangan" class="tr-tab px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-white text-slate-700 border border-slate-200">קופנגן</button>
+        <button type="button" data-tr="phuket" class="tr-tab px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-white text-slate-700 border border-slate-200">פוקט</button>
+      </div>
+
+      <div id="transport-content" class="space-y-5"></div>
+    </section>
+
+    <!-- RECOMMENDATIONS WITH PHOTOS VIEW -->
+    <section id="view-recommendations" class="view-section hidden">
+      <div class="text-center max-w-2xl mx-auto mb-6">
+        <span class="text-teal-700 font-bold text-xs uppercase">חופים, אטרקציות וחיי לילה</span>
+        <h2 class="text-2xl sm:text-3xl font-black text-ocean-900 mt-1">המלצות עם תמונות</h2>
+      </div>
+      <div id="rec-tabs" class="flex justify-center flex-wrap gap-2.5 mb-7">
+        <button type="button" data-dest="samui" class="rec-tab px-5 py-2.5 rounded-2xl font-bold text-sm pill-active">קוסמוי</button>
+        <button type="button" data-dest="phangan" class="rec-tab px-5 py-2.5 rounded-2xl font-bold text-sm bg-white text-slate-700 border border-slate-200">קופנגן</button>
+        <button type="button" data-dest="phuket" class="rec-tab px-5 py-2.5 rounded-2xl font-bold text-sm bg-white text-slate-700 border border-slate-200">פוקט</button>
+      </div>
+      <div id="rec-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- BUDGET, CHART & SIMULATOR VIEW -->
+    <section id="view-budget" class="view-section hidden">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
+        <div class="glass-card rounded-2xl p-4 border-t-4 border-ocean-800">
+          <div class="text-xs font-bold text-slate-500">קבוע לאדם</div>
+          <div id="kpi-fixed" class="text-xl sm:text-2xl font-black text-ocean-900 mt-1">₪11,256</div>
+        </div>
+        <div class="glass-card rounded-2xl p-4 border-t-4 border-emerald-500">
+          <div class="text-xs font-bold text-slate-500">שולם לאדם</div>
+          <div id="kpi-paid" class="text-xl sm:text-2xl font-black text-emerald-700 mt-1">₪10,786</div>
+          <div id="kpi-paid-pct" class="text-[11px] text-slate-500">96% מהקבוע</div>
+        </div>
+        <div class="glass-card rounded-2xl p-4 border-t-4 border-amber-500">
+          <div class="text-xs font-bold text-slate-500">יתרה לתשלום</div>
+          <div id="kpi-unpaid" class="text-xl sm:text-2xl font-black text-amber-600 mt-1">₪470</div>
+          <div id="kpi-unpaid-list" class="text-[11px] text-slate-500 truncate">ARKbar</div>
+        </div>
+        <div class="glass-card rounded-2xl p-4 border-t-4 border-sand-400">
+          <div class="text-xs font-bold text-slate-500">כולל משוער לאדם</div>
+          <div id="kpi-total" class="text-xl sm:text-2xl font-black text-ocean-900 mt-1">₪18,681</div>
+          <div id="kpi-living-note" class="text-[11px] text-slate-500">כולל ₪7,425 מחיה</div>
+        </div>
+      </div>
+
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between mb-5 gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="open-add-btn" class="bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl transition shadow-md flex items-center gap-2">
+            <i class="fa-solid fa-plus"></i>
+            <span>הוסף הוצאה (נסיעות / שונות)</span>
+          </button>
+          <button type="button" id="reset-budget-btn" class="text-xs font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 px-3 py-2.5 rounded-xl transition">
+            <i class="fa-solid fa-rotate-left ml-1"></i>איפוס
+          </button>
+        </div>
+        <div id="category-pills" class="inline-flex bg-white p-1 rounded-2xl border border-slate-200 shadow-sm gap-1 flex-wrap">
+          <button type="button" data-cat="all" class="cat-pill px-3 py-1.5 rounded-xl text-xs font-bold pill-active">הכל</button>
+          <button type="button" data-cat="flights" class="cat-pill px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600">טיסות</button>
+          <button type="button" data-cat="hotels" class="cat-pill px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600">מלונות</button>
+          <button type="button" data-cat="attractions" class="cat-pill px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600">אטרקציות</button>
+          <button type="button" data-cat="transport" class="cat-pill px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600">נסיעות / שונות</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 glass-card rounded-3xl overflow-hidden flex flex-col justify-between">
+          <div class="overflow-x-auto">
+            <table class="w-full text-right border-collapse min-w-[680px]">
+              <thead>
+                <tr class="bg-ocean-900/5 border-b border-slate-200 text-xs font-bold text-slate-700">
+                  <th class="p-4">פריט</th>
+                  <th class="p-4">קטגוריה</th>
+                  <th class="p-4">תאריך / הערות</th>
+                  <th class="p-4">סטטוס</th>
+                  <th class="p-4">לאדם (₪)</th>
+                  <th class="p-4 text-center">פעולות</th>
+                </tr>
+              </thead>
+              <tbody id="budget-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
+          <div class="bg-ocean-900 text-white p-5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+            <div>
+              <div class="text-xs text-teal-200">סה"כ הוצאות קבועות לאדם</div>
+              <div id="summary-fixed" class="text-2xl font-black">₪11,256</div>
+            </div>
+            <div class="flex flex-wrap gap-2 text-xs sm:text-sm font-bold">
+              <span id="summary-paid" class="bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 px-3 py-1.5 rounded-xl">שולם: ₪10,786</span>
+              <span id="summary-unpaid" class="bg-amber-500/20 text-amber-200 border border-amber-400/30 px-3 py-1.5 rounded-xl">יתרה: ₪470</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-3xl p-6 flex flex-col items-center justify-center">
+          <h3 class="text-lg font-extrabold text-ocean-900 mb-1">התפלגות התקציב</h3>
+          <p class="text-xs text-slate-500 mb-4">מתעדכן בזמן אמת</p>
+          <div class="w-full max-w-[220px] aspect-square relative flex items-center justify-center">
+            <canvas id="budgetChart"></canvas>
+            <div id="chart-fallback" class="hidden text-center text-xs text-slate-500 font-semibold p-4">הגרף אינו זמין במצב אופליין.</div>
+          </div>
+          <div class="w-full mt-5 space-y-2 text-xs font-semibold text-slate-700">
+            <div class="flex justify-between"><span><i class="fa-solid fa-circle text-emerald-500 ml-1.5"></i>שולם</span><span id="legend-paid">₪10,786</span></div>
+            <div class="flex justify-between"><span><i class="fa-solid fa-circle text-amber-500 ml-1.5"></i>טרם שולם</span><span id="legend-unpaid">₪470</span></div>
+            <div class="flex justify-between"><span><i class="fa-solid fa-circle text-teal-600 ml-1.5"></i>הוצאות מחיה</span><span id="legend-living">₪7,425</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Living Expenses Simulator -->
+      <div class="mt-6 glass-card rounded-3xl p-6 border-2 border-teal-500/20">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-5">
+          <div>
+            <span class="inline-flex items-center gap-1.5 text-teal-800 bg-teal-100 px-3 py-1 rounded-full text-xs font-bold mb-2">
+              <i class="fa-solid fa-sliders"></i> סימולטור מחיה
+            </span>
+            <h3 class="text-xl sm:text-2xl font-black text-ocean-900">הוצאות מחיה יומיות</h3>
+            <p class="text-xs sm:text-sm text-slate-600">ברירת מחדל: 15 ימים × $150 × 3.3 ₪ = ₪7,425 לאדם.</p>
+          </div>
+          <div class="bg-ocean-900 text-white rounded-2xl px-6 py-3.5 text-center min-w-[200px]">
+            <div class="text-xs text-teal-200">תקציב כולל משוער לאדם</div>
+            <div id="sim-total" class="text-2xl sm:text-3xl font-black text-sand-300 mt-1">₪18,681</div>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-white p-4 rounded-2xl border border-slate-200">
+            <div class="flex justify-between items-center mb-2">
+              <label for="sim-usd" class="font-bold text-slate-700 text-sm">דולרים ליום ($)</label>
+              <span class="bg-teal-100 text-teal-800 font-black px-2.5 py-0.5 rounded-lg text-sm">$<span id="sim-usd-val">150</span></span>
+            </div>
+            <input type="range" id="sim-usd" min="50" max="350" step="10" value="150" class="w-full accent-teal-600" />
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200">
+            <label for="sim-days" class="font-bold text-slate-700 text-sm block mb-2">מספר ימים</label>
+            <input type="number" id="sim-days" min="1" max="60" value="15" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 font-bold text-ocean-900" />
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200">
+            <label for="sim-rate" class="font-bold text-slate-700 text-sm block mb-2">שער דולר (₪)</label>
+            <input type="number" id="sim-rate" min="2" max="6" step="0.1" value="3.3" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 font-bold text-ocean-900" />
+          </div>
+        </div>
+        <div class="mt-4 pt-3 border-t border-slate-200 flex flex-wrap justify-between gap-2 text-xs sm:text-sm text-slate-700">
+          <span id="sim-formula">15 ימים × $150 × 3.3 ₪</span>
+          <span class="font-black text-teal-800">הוצאות מחיה: <span id="sim-living">₪7,425</span></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- TIMELINE VIEW -->
+    <section id="view-timeline" class="view-section hidden">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-6 gap-2">
+        <div>
+          <span class="text-teal-700 font-bold text-xs uppercase">סדר כרונולוגי</span>
+          <h2 class="text-2xl sm:text-3xl font-black text-ocean-900">לוח זמנים מלא (18/01 – 03/02/2027)</h2>
+        </div>
+        <p class="text-slate-600 text-xs sm:text-sm">טיסות, מלונות, תאריכי ביטול אחרונים ו-Yuna Beach.</p>
+      </div>
+      <div id="timeline-list" class="relative border-r-4 border-teal-200 pr-6 sm:pr-8 space-y-4 max-w-4xl mx-auto"></div>
+    </section>
+
+    <!-- CHECKLIST VIEW -->
+    <section id="view-checklist" class="view-section hidden">
+      <div class="glass-card rounded-3xl p-6 sm:p-8 max-w-5xl mx-auto">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6 pb-5 border-b border-slate-200">
+          <div>
+            <span class="text-teal-700 font-bold text-xs uppercase">נשמר אוטומטית בדפדפן</span>
+            <h2 class="text-2xl sm:text-3xl font-black text-ocean-900 mt-1">צ'ק-ליסט חכם לפני הטיסה</h2>
+          </div>
+          <div class="w-full sm:w-60">
+            <div class="flex justify-between text-xs font-bold text-teal-800 mb-1.5">
+              <span id="checklist-count">0 מתוך 0 הושלמו</span>
+              <span id="checklist-pct">0%</span>
+            </div>
+            <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden">
+              <div id="checklist-bar" class="h-full bg-gradient-to-l from-teal-500 to-emerald-500 transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <form id="checklist-form" class="flex flex-col sm:flex-row gap-3 mb-6">
+          <input type="text" id="checklist-input" placeholder="הוסף משימה חדשה..." class="flex-1 px-4 py-3 rounded-xl border border-slate-300 text-sm bg-white" />
+          <select id="checklist-cat" class="px-4 py-3 rounded-xl border border-slate-300 text-sm bg-white font-semibold text-ocean-900">
+            <option value="דרכונים וויזות">דרכונים וויזות</option>
+            <option value="כסף ותשלומים">כסף ותשלומים</option>
+            <option value="בריאות וביטוח">בריאות וביטוח</option>
+            <option value="ציוד ואלקטרוניקה">ציוד ואלקטרוניקה</option>
+            <option value="אישורים והזמנות">אישורים והזמנות</option>
+          </select>
+          <button type="submit" class="bg-teal-600 hover:bg-teal-700 text-white font-bold px-6 py-3 rounded-xl transition shadow-md shrink-0">
+            <i class="fa-solid fa-plus ml-1"></i>הוסף
+          </button>
+        </form>
+
+        <div id="checklist-groups" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Persistent Bottom App Navigation Bar -->
+  <nav class="fixed bottom-0 inset-x-0 z-50 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_20px_rgba(4,47,46,0.08)]">
+    <div class="max-w-2xl mx-auto grid grid-cols-5 h-16 px-1">
+      <button type="button" data-view="home" class="bottom-nav-btn bottom-nav-active flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-slate-500 transition">
+        <span class="nav-icon-wrap w-9 h-7 rounded-full flex items-center justify-center"><i class="fa-solid fa-house"></i></span>
+        <span>בית</span>
+      </button>
+      <button type="button" data-view="flights" class="bottom-nav-btn flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-slate-500 transition">
+        <span class="nav-icon-wrap w-9 h-7 rounded-full flex items-center justify-center"><i class="fa-solid fa-plane"></i></span>
+        <span>טיסות</span>
+      </button>
+      <button type="button" data-view="transport" class="bottom-nav-btn flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-slate-500 transition">
+        <span class="nav-icon-wrap w-9 h-7 rounded-full flex items-center justify-center"><i class="fa-solid fa-ship"></i></span>
+        <span>מעברים</span>
+      </button>
+      <button type="button" data-view="recommendations" class="bottom-nav-btn flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-slate-500 transition">
+        <span class="nav-icon-wrap w-9 h-7 rounded-full flex items-center justify-center"><i class="fa-solid fa-camera"></i></span>
+        <span>המלצות</span>
+      </button>
+      <button type="button" data-view="budget" class="bottom-nav-btn flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-slate-500 transition">
+        <span class="nav-icon-wrap w-9 h-7 rounded-full flex items-center justify-center"><i class="fa-solid fa-wallet"></i></span>
+        <span>תקציב</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Edit / Add Expense Modal -->
+  <div id="budget-modal" class="fixed inset-0 z-[140] hidden items-center justify-center bg-ocean-950/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 relative">
+      <button type="button" id="modal-close" class="absolute top-5 left-5 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <span id="modal-tag" class="text-xs font-bold text-teal-700 uppercase">עריכת תשלום</span>
+      <h3 id="modal-heading" class="text-xl font-black text-ocean-900 mt-1 mb-4">פריט</h3>
+
+      <div class="space-y-3.5">
+        <div id="modal-name-group" class="hidden">
+          <label for="modal-name" class="block text-xs font-bold text-slate-600 mb-1">שם הפריט</label>
+          <input type="text" id="modal-name" placeholder="למשל: מעבורת קוסמוי–קופנגן" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="modal-cat" class="block text-xs font-bold text-slate-600 mb-1">קטגוריה</label>
+            <select id="modal-cat" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold bg-white">
+              <option value="flights">טיסות</option>
+              <option value="hotels">מלונות</option>
+              <option value="attractions">אטרקציות</option>
+              <option value="transport">נסיעות / שונות</option>
+            </select>
+          </div>
+          <div>
+            <label for="modal-date" class="block text-xs font-bold text-slate-600 mb-1">תאריך</label>
+            <input type="text" id="modal-date" placeholder="21/01/27" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          </div>
+        </div>
+        <div>
+          <span class="block text-xs font-bold text-slate-600 mb-1.5">סטטוס תשלום</span>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="status-paid-btn" class="py-2 rounded-xl text-sm font-bold border bg-emerald-600 text-white border-emerald-600">שולם</button>
+            <button type="button" id="status-unpaid-btn" class="py-2 rounded-xl text-sm font-bold border bg-white text-slate-700 border-slate-300">טרם שולם</button>
+          </div>
+        </div>
+        <div>
+          <label for="modal-amount" class="block text-xs font-bold text-slate-600 mb-1">סכום (₪)</label>
+          <input type="number" id="modal-amount" min="0" step="1" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-bold text-lg" />
+        </div>
+        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700">
+          <div class="flex flex-wrap gap-4">
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input type="radio" name="amount-mode" value="person" checked /> לאדם
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input type="radio" name="amount-mode" value="both" /> לשנינו (חלק ב-2)
+            </label>
+          </div>
+          <div id="modal-per-person" class="text-teal-700 font-bold mt-1.5">סכום לאדם: ₪0</div>
+        </div>
+        <div>
+          <label for="modal-note" class="block text-xs font-bold text-slate-600 mb-1">הערות</label>
+          <input type="text" id="modal-note" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+        </div>
+      </div>
+
+      <div class="mt-5 flex gap-3">
+        <button type="button" id="modal-save" class="flex-1 bg-teal-600 hover:bg-teal-700 text-white font-bold py-3 rounded-xl shadow-md">שמור</button>
+        <button type="button" id="modal-cancel" class="px-5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-3 rounded-xl">ביטול</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const KEYS = {
+        budget: 'thailand2027_stable_budget_v1',
+        sim: 'thailand2027_stable_sim_v1',
+        checklist: 'thailand2027_stable_checklist_v1'
+      };
+
+      const VIEW_TITLES = {
+        home: 'דף הבית',
+        flights: 'טיסות והזמנות',
+        hotels: 'מלונות ואטרקציות',
+        transport: 'תחבורה ומעברים',
+        recommendations: 'המלצות עם תמונות',
+        budget: 'תקציב ותשלומים',
+        timeline: 'לוח זמנים',
+        checklist: 'צ\'ק-ליסט',
+        all: 'כל המסכים'
+      };
+
+      const CAT_NAMES = {
+        flights: 'טיסות',
+        hotels: 'מלונות',
+        attractions: 'אטרקציות',
+        transport: 'נסיעות / שונות'
+      };
+
+      const FLIGHTS = [
+        {
+          tag: 'אל על LY081 • הלוך',
+          aircraft: 'Boeing 787',
+          fromTime: '20:20',
+          fromAirport: 'TLV',
+          fromDate: '18/01/2027',
+          duration: '11:10',
+          toTime: '12:30',
+          plusOne: true,
+          toAirport: 'BKK',
+          toDate: '19/01/2027',
+          ref: 'YAMXVX',
+          note: 'צ׳ק-אין כ-24 שעות לפני הטיסה'
+        },
+        {
+          tag: 'Bangkok Airways • Mytrip',
+          aircraft: 'טיסת פנים 1',
+          fromTime: '19:15',
+          fromAirport: 'BKK (בנגקוק)',
+          fromDate: '19/01/2027',
+          duration: '1:10',
+          toTime: '20:25',
+          plusOne: false,
+          toAirport: 'USM (קוסמוי)',
+          toDate: '19/01/2027',
+          ref: '1146-213-700',
+          layover: 'קונקשן בבנגקוק (~6 שעות ו-45 דקות)'
+        },
+        {
+          tag: 'Bangkok Airways • Mytrip',
+          aircraft: 'טיסת פנים 2',
+          fromTime: '12:30',
+          fromAirport: 'USM (קוסמוי)',
+          fromDate: '28/01/2027',
+          duration: '1:00',
+          toTime: '13:30',
+          plusOne: false,
+          toAirport: 'HKT (פוקט)',
+          toDate: '28/01/2027',
+          ref: '1144-352-973'
+        },
+        {
+          tag: 'אל על LY088 • חזור',
+          aircraft: 'Boeing 777',
+          fromTime: '14:30',
+          fromAirport: 'HKT (פוקט)',
+          fromDate: '03/02/2027',
+          duration: '11:10',
+          toTime: '20:40',
+          plusOne: false,
+          toAirport: 'TLV',
+          toDate: '03/02/2027',
+          ref: 'YAMXVX',
+          note: 'צ׳ק-אין כ-24 שעות לפני הטיסה'
+        }
+      ];
+
+      const HOTELS_CARDS = [
+        {
+          name: 'ARKbar Beach Club & Resort',
+          island: 'קוסמוי',
+          dates: '19/01/27 – 21/01/27',
+          room: 'חדר סטנדרט (Adults Only)',
+          cancel: 'ביטול חינם עד 04/01/2027',
+          cancelUrgent: true,
+          priceText: '₪470 לאדם',
+          paid: false,
+          img: 'https://images.unsplash.com/photo-1573843981267-be1999ff37cd?auto=format&fit=crop&w=900&q=80'
+        },
+        {
+          name: 'Ventus Phangan',
+          island: 'קופנגן',
+          dates: '21/01/27 – 24/01/27',
+          room: 'חדר סטנדרט',
+          cancel: 'תאריך ביטול חלף (21/12/2026)',
+          cancelUrgent: false,
+          priceText: '₪1,936 לשנינו (₪968 לאדם)',
+          paid: true,
+          img: 'https://images.unsplash.com/photo-1582719508461-905c673771fd?auto=format&fit=crop&w=900&q=80'
+        },
+        {
+          name: 'Avani Chaweng',
+          island: 'קוסמוי',
+          dates: '24/01/27 – 28/01/27',
+          room: 'Cool Pool View Room',
+          cancel: 'תאריך ביטול חלף (20/12/2026)',
+          cancelUrgent: false,
+          priceText: '₪2,093 לאדם',
+          paid: true,
+          img: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=900&q=80'
+        },
+        {
+          name: 'Four Points by Sheraton',
+          island: 'פוקט',
+          dates: '28/01/27 – 03/02/27',
+          room: 'Standard Double Room',
+          cancel: 'ביטול חינם עד 17/01/2027',
+          cancelUrgent: false,
+          priceText: '₪2,700 לאדם',
+          paid: true,
+          img: 'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=900&q=80'
+        },
+        {
+          name: 'Yuna Beach — אטרקציה ומועדון חוף',
+          island: 'פוקט',
+          dates: '29/01/2027 • שעה 14:00',
+          room: 'הזמנה מאושרת',
+          cancel: 'מוזמן ומשולם',
+          cancelUrgent: false,
+          priceText: '₪986 לשנינו (₪493 לאדם)',
+          paid: true,
+          img: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=80'
+        }
+      ];
+
+      const TRANSPORT_DATA = {
+        transfers: [
+          {
+            title: 'מעבורת מהירה / קטמרן — קוסמוי ↔ קופנגן',
+            badge: 'ל-21/01 ול-24/01',
+            duration: '20–50 דקות',
+            price: '$6–$16 (~200–550 באט / ₪20–₪55 לאדם)',
+            provider: 'Lomprayah / Seatran / Boonsiri / Lomlahkkhirin',
+            tip: 'מומלץ להזמין מראש אונליין דרך 12Go, Bookaway או GetYourGuide.'
+          },
+          {
+            title: 'חבילת שאטל / ואן + מעבורת',
+            badge: 'דלת לדלת',
+            duration: 'כ-1–1.5 שעות כולל איסוף',
+            price: '$12–$19 (~400–650 באט לאדם)',
+            provider: 'כולל איסוף מהמלון או שדה התעופה',
+            tip: 'פתרון נוח מאוד עם מזוודות גדולות במעבר בין האיים.'
+          },
+          {
+            title: 'ספידבואט פרטי (לעד 4 אנשים)',
+            badge: 'פרטי / גמיש',
+            duration: 'כ-20–30 דקות',
+            price: '8,500–9,500 באט (~₪850–₪950 לסירה)',
+            provider: 'מזח בופוט / פאטון / טונג סלה',
+            tip: 'יוצאים מתי שנוח לכם ומגיעים ישירות למזח הקרוב למלון.'
+          },
+          {
+            title: 'מעבר קוסמוי → פוקט (28/01/2027)',
+            badge: 'כבר הוזמן ✓',
+            duration: 'שעה אחת (12:30 → 13:30)',
+            price: 'טיסת Bangkok Airways (הזמנה 1144-352-973)',
+            provider: 'אלטרנטיבה לידיעה: מעבורת + אוטובוס (6–7.5 שעות, $25–$58)',
+            tip: 'חוסך חצי יום שלם של מעברים.'
+          }
+        ],
+        samui: [
+          { title: 'אפליקציות Grab / Bolt', badge: 'הכי נוח', price: 'לפי מרחק (פיקסד בשדה התעופה)', tip: 'בשדה התעופה של קוסמוי יש מוניות במחיר קבוע (Fixed Rate).' },
+          { title: 'מונית שירות (Songthaew)', badge: 'חסכוני', price: '50–100 באט לאדם', tip: 'נוסעים על הכביש הטבעתי הראשי של האי.' },
+          { title: 'השכרת קטנוע', badge: 'יומי', price: '250–350 באט / יום', tip: 'חובה רישיון נהיגה בינלאומי מתאים וקסדה. צלמו את הקטנוע לפני לקיחה.' },
+          { title: 'השכרת רכב', badge: 'יומי', price: '1,000–1,500 באט / יום', tip: 'מתאים ליום טיול סביב האי או לימים גשומים.' }
+        ],
+        phangan: [
+          { title: 'Songthaew (טנדר פתוח)', badge: 'הנפוץ באי', price: '100–300 באט לאדם (לפי מרחק)', tip: 'אין כיסוי חזק של Grab בקופנגן — ה-Songthaew היא התחבורה המרכזית.' },
+          { title: 'מונית פרטית', badge: 'מהיר', price: 'לסגור מחיר מראש לפני העלייה', tip: 'שימושי בשעות הלילה או כשחוזרים מברים וחופים מרוחקים.' },
+          { title: 'השכרת קטנוע / ATV', badge: 'יומי', price: '250–400 באט / יום', tip: 'הכבישים בחלק מהאי תלולים ועם חול — סעו בזהירות ועם קסדה בלבד.' }
+        ],
+        phuket: [
+          { title: 'אפליקציות Bolt ו-Grab', badge: 'מומלץ', price: 'Bolt לרוב זולה יותר משמעותית', tip: 'זמינות גבוהה בפאטונג, קאטה והעיר העתיקה.' },
+          { title: 'טוק-טוק (Tuk-Tuk)', badge: 'חוויה', price: '200–400 באט לנסיעה קצרה', tip: 'חובה לסגור את המחיר מראש לפני תחילת הנסיעה.' },
+          { title: 'הסעה מהשדה ל-Four Points Patong', badge: 'נחיתה 28/01', price: 'מונית: 800–1,000 באט | שאטל משותף: 180–250 באט', tip: 'נסיעה של כ-45–60 דקות תלוי בתנועה.' },
+          { title: 'השכרת קטנוע / רכב', badge: 'יומי', price: 'קטנוע: 250–400 באט | רכב: 900–1,400 באט', tip: 'יש בדיקות משטרה תכופות בפוקט — החזיקו רישיון בינלאומי זמין.' }
+        ]
+      };
+
+      const RECOMMENDATIONS = {
+        samui: [
+          {
+            title: 'ARKbar & חוף צ׳אוונג',
+            badge: 'חוף ומועדון חוף',
+            tip: 'הלב התוסס של קוסמוי — בריכות, DJ וברים ממש על החול.',
+            price: 'כניסה חופשית / הזמנת מיטה',
+            img: 'https://images.unsplash.com/photo-1537956965359-7573183d1f57?auto=format&fit=crop&w=900&q=80'
+          },
+          {
+            title: 'כפר הדייגים (Fisherman’s Village)',
+            badge: 'אוכל ושוק ערב',
+            tip: 'שוק לילה מקסים, מסעדות מעולות על המים ואווירה נינוחה.',
+            price: 'אזור Bophut • ערב',
+            img: 'https://images.unsplash.com/photo-1504214208698-ea1916a2195a?auto=format&fit=crop&w=900&q=80'
+          },
+          {
+            title: 'פארק אנג טונג (Ang Thong)',
+            badge: 'שייט יום',
+            tip: 'שמורת טבע של 42 איים, קיאקים ותצפית מדהימה על הלגונה הירוקה.',
+            price: 'כ-1,800–2,500 באט לאדם',
+            img: 'https://images.unsplash.com/photo-1528181304800-259b08848526?auto=format&fit=crop&w=900&q=80'
+          }
+        ],
+        phangan: [
+          {
+            title: 'Secret Mountain / Amsterdam Bar',
+            badge: 'שקיעה ותצפית',
+            tip: 'אחד מנופי השקיעה היפים באי עם בריכת אינפיניטי וקוקטיילים.',
+            price: 'להגיע שעה לפני השקיעה',
+            img: 'https://images.unsplash.com/photo-1506665531195-3566af2b4dfa?auto=format&fit=crop&w=900&q=80'
+          },
+          {
+            title: 'Zen Beach & חוף האד רין',
+            badge: 'חופים ואווירה',
+            tip: 'Zen Beach לשקיעות ומוזיקה חיה, Haad Rin למים צלולים וחיי לילה.',
+            price: 'כניסה חופשית',
+            img: 'https://images.unsplash.com/photo-1519451241324-20b4ea2c4220?auto=format&fit=crop&w=900&q=80'
+          },
+          {
+            title: 'שוק האוכל Pantip & Bottle Beach',
+            badge: 'קולינריה וחוף נסתר',
+            tip: 'אוכל רחוב תאילנדי טרי ב-Thong Sala וביום חוף מדהים ב-Bottle Beach.',
+            price: 'מנה: 60–150 באט',
+            img: 'https://images.unsplash.com/photo-1559592413-7cec4d0cae2b?auto=format&fit=crop&w=900&q=80'
+          }
+        ],
+        phuket: [
+          {
+            title: 'Yuna Beach (מוזמן!)',
+            badge: '29/01/27 • 14:00',
+            tip: 'מועדון חוף שווה שכבר הוזמן ושולם מראש (₪986 לשנינו).',
+            price: 'שולם מראש ✓',
+            img: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=80'
+          },
+          {
+            title: 'איי פי פי / מפרץ פנג נגה',
+            badge: 'שייט יום',
+            tip: 'מצוקי גיר דרמטיים, לגונות טורקיז ושנורקלינג באחד האזורים היפים בתאילנד.',
+            price: 'כ-1,800–3,200 באט לאדם',
+            img: 'https://images.unsplash.com/photo-1552465011-b4e21bf6e79a?auto=format&fit=crop&w=900&q=80'
+          },
+          {
+            title: 'Phuket Old Town & Big Buddha',
+            badge: 'תרבות ותצפית',
+            tip: 'רחובות צבעוניים, בתי קפה מעוצבים ותצפית פנורמית מהפסגה על כל פוקט.',
+            price: 'חצי יום / אחר הצהריים',
+            img: 'https://images.unsplash.com/photo-1589394815804-964ed0be2eb5?auto=format&fit=crop&w=900&q=80'
+          }
+        ]
+      };
+
+      const TIMELINE_ITEMS = [
+        { date: '18/01/2027 • 20:20', title: 'טיסת אל על LY081 (TLV → BKK)', desc: 'Boeing 787 • נחיתה 19/01 ב-12:30 (+1)', kind: 'flight' },
+        { date: '19/01/2027 • 19:15', title: 'טיסת פנים בנגקוק → קוסמוי (USM)', desc: 'Bangkok Airways • קונקשן ~6:45 שעות • נחיתה 20:25', kind: 'flight' },
+        { date: '19/01–21/01/2027', title: 'ARKbar Beach Club & Resort — קוסמוי', desc: 'ביטול אחרון 04/01/2027 • ₪470 לאדם', kind: 'unpaid' },
+        { date: '21/01–24/01/2027', title: 'Ventus Phangan — קופנגן', desc: 'ביטול אחרון 21/12/2026 (חלף) • שולם ₪1,936 לשנינו (₪968 לאדם)', kind: 'paid' },
+        { date: '24/01–28/01/2027', title: 'Avani Chaweng — קוסמוי', desc: 'ביטול אחרון 20/12/2026 (חלף) • שולם ₪2,093 לאדם', kind: 'paid' },
+        { date: '28/01/2027 • 12:30', title: 'טיסת פנים קוסמוי (USM) → פוקט (HKT)', desc: 'Bangkok Airways • נחיתה 13:30', kind: 'flight' },
+        { date: '28/01–03/02/2027', title: 'Four Points by Sheraton — פוקט', desc: 'ביטול אחרון 17/01/2027 • שולם ₪2,700 לאדם', kind: 'paid' },
+        { date: '29/01/2027 • 14:00', title: 'Yuna Beach — פוקט', desc: 'מועדון חוף • שולם ₪986 לשנינו (₪493 לאדם)', kind: 'paid' },
+        { date: '03/02/2027 • 14:30', title: 'טיסת אל על LY088 (HKT → TLV)', desc: 'Boeing 777 • נחיתה 20:40', kind: 'flight' }
+      ];
+
+      const DEFAULT_BUDGET = [
+        { id: 1, name: 'טיסות אל על (LY081 / LY088)', category: 'flights', date: '18/01–03/02', note: 'הזמנה YAMXVX', status: 'paid', perPerson: 3758, bothTotal: null, custom: false },
+        { id: 2, name: 'טיסות פנים (Bangkok Airways)', category: 'flights', date: '19/01 & 28/01', note: 'Mytrip: 1146-213-700, 1144-352-973', status: 'paid', perPerson: 774, bothTotal: null, custom: false },
+        { id: 3, name: 'ARKbar Beach Club & Resort (קוסמוי)', category: 'hotels', date: '19/01–21/01', note: 'ביטול אחרון 04/01/2027', status: 'unpaid', perPerson: 470, bothTotal: null, custom: false },
+        { id: 4, name: 'Ventus Phangan (קופנגן)', category: 'hotels', date: '21/01–24/01', note: 'שולם ₪1,936 לשנינו • ביטול 21/12/2026 חלף', status: 'paid', perPerson: 968, bothTotal: 1936, custom: false },
+        { id: 5, name: 'Avani Chaweng (קוסמוי)', category: 'hotels', date: '24/01–28/01', note: 'ביטול 20/12/2026 חלף', status: 'paid', perPerson: 2093, bothTotal: null, custom: false },
+        { id: 6, name: 'Four Points by Sheraton (פוקט)', category: 'hotels', date: '28/01–03/02', note: 'ביטול אחרון 17/01/2027', status: 'paid', perPerson: 2700, bothTotal: null, custom: false },
+        { id: 7, name: 'Yuna Beach (פוקט)', category: 'attractions', date: '29/01 • 14:00', note: 'שולם ₪986 לשנינו', status: 'paid', perPerson: 493, bothTotal: 986, custom: false }
+      ];
+
+      const DEFAULT_CHECKLIST = [
+        { id: 't1', cat: 'דרכונים וויזות', text: 'דרכונים בתוקף 6+ חודשים', done: false },
+        { id: 't2', cat: 'דרכונים וויזות', text: 'עותק דיגיטלי של דרכונים והזמנות', done: false },
+        { id: 't3', cat: 'כסף ותשלומים', text: 'כרטיסי אשראי + מזומן באט תאילנדי', done: false },
+        { id: 't4', cat: 'בריאות וביטוח', text: 'ביטוח נסיעות מעודכן + תרופות אישיות', done: false },
+        { id: 't5', cat: 'ציוד ואלקטרוניקה', text: 'מתאם חשמל + סוללת גיבוי + eSIM', done: false },
+        { id: 't6', cat: 'אישורים והזמנות', text: 'תשלום ARKbar לפני 04/01/2027', done: false }
+      ];
+
+      function loadJSON(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (_) {
+          return fallback;
+        }
+      }
+      function saveJSON(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (_) {}
+      }
+      function formatILS(value) {
+        return '₪' + Math.round(Number(value) || 0).toLocaleString('he-IL');
+      }
+      function esc(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        document.getElementById('toast-text').textContent = msg;
+        toast.classList.remove('hidden');
+        toast.classList.add('flex');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.add('hidden');
+          toast.classList.remove('flex');
+        }, 2200);
+      }
+
+      function copyRef(code) {
+        const ok = () => showToast('הועתק: ' + code);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(code).then(ok).catch(fallback);
+        } else {
+          fallback();
+        }
+        function fallback() {
+          try {
+            const area = document.createElement('textarea');
+            area.value = code;
+            document.body.appendChild(area);
+            area.select();
+            document.execCommand('copy');
+            document.body.removeChild(area);
+            ok();
+          } catch (_) {
+            showToast('מספר הזמנה: ' + code);
           }
         }
-      } catch (_) {}
-      renderAttractions();
-      renderExpenses();
-      calcBudget();
+      }
+
+      // View Switching
+      const VIEW_IDS = ['home', 'flights', 'hotels', 'transport', 'recommendations', 'budget', 'timeline', 'checklist'];
+      function switchView(viewName) {
+        const showAll = viewName === 'all';
+        VIEW_IDS.forEach((id) => {
+          const el = document.getElementById('view-' + id);
+          if (!el) return;
+          if (showAll) {
+            el.classList.toggle('hidden', id === 'home');
+          } else {
+            el.classList.toggle('hidden', id !== viewName);
+          }
+        });
+
+        const backBtn = document.getElementById('top-back-btn');
+        const subtitle = document.getElementById('top-view-subtitle');
+        subtitle.textContent = VIEW_TITLES[viewName] || 'דף הבית';
+        if (viewName === 'home') {
+          backBtn.classList.add('hidden');
+          backBtn.classList.remove('flex');
+        } else {
+          backBtn.classList.remove('hidden');
+          backBtn.classList.add('flex');
+        }
+
+        document.querySelectorAll('.bottom-nav-btn').forEach((btn) => {
+          const target = btn.getAttribute('data-view');
+          btn.classList.toggle('bottom-nav-active', target === viewName);
+        });
+
+        if (viewName === 'budget' || showAll) {
+          setTimeout(() => { if (chart) chart.resize(); }, 80);
+        }
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      document.querySelectorAll('.app-nav-trigger, .bottom-nav-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const view = btn.getAttribute('data-view');
+          if (view) switchView(view);
+        });
+      });
+      document.getElementById('top-back-btn').addEventListener('click', () => switchView('home'));
+      document.getElementById('show-all-btn').addEventListener('click', () => switchView('all'));
+      document.getElementById('home-show-all-btn').addEventListener('click', () => switchView('all'));
+
+      // Countdown
+      const targetMs = new Date('2027-01-18T20:20:00+02:00').getTime();
+      function updateCountdown() {
+        const diff = Math.max(0, targetMs - Date.now());
+        document.getElementById('cd-days').textContent = String(Math.floor(diff / 86400000)).padStart(2, '0');
+        document.getElementById('cd-hours').textContent = String(Math.floor((diff / 3600000) % 24)).padStart(2, '0');
+        document.getElementById('cd-minutes').textContent = String(Math.floor((diff / 60000) % 60)).padStart(2, '0');
+        document.getElementById('cd-seconds').textContent = String(Math.floor((diff / 1000) % 60)).padStart(2, '0');
+      }
+      updateCountdown();
+      setInterval(updateCountdown, 1000);
+
+      // Render Flights
+      function renderFlights() {
+        const grid = document.getElementById('flights-grid');
+        grid.innerHTML = FLIGHTS.map((f) => `
+          <article class="glass-card rounded-3xl p-5 border border-teal-900/10">
+            <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
+              <span class="px-3 py-1 rounded-full bg-teal-100 text-teal-900 text-xs font-bold">${esc(f.tag)}</span>
+              <span class="text-xs font-semibold text-slate-600">${esc(f.aircraft)}</span>
+            </div>
+            <div class="flex items-center justify-between bg-white rounded-2xl p-4 border border-slate-100 mb-3">
+              <div class="text-center">
+                <div class="text-2xl font-black text-ocean-900">${f.fromTime}</div>
+                <div class="text-xs font-bold text-slate-700">${esc(f.fromAirport)}</div>
+                <div class="text-[11px] text-slate-500">${f.fromDate}</div>
+              </div>
+              <div class="flex-1 text-center px-2">
+                <div class="text-[11px] font-bold text-slate-500 mb-1">${f.duration}</div>
+                <div class="h-[2px] bg-teal-200 rounded-full"></div>
+              </div>
+              <div class="text-center">
+                <div class="text-2xl font-black text-ocean-900">${f.toTime}${f.plusOne ? ' <span class="text-xs text-teal-600">+1</span>' : ''}</div>
+                <div class="text-xs font-bold text-slate-700">${esc(f.toAirport)}</div>
+                <div class="text-[11px] text-slate-500">${f.toDate}</div>
+              </div>
+            </div>
+            ${f.layover ? `<div class="bg-amber-50 border border-amber-300 text-amber-900 text-xs font-bold px-3 py-2 rounded-xl mb-3"><i class="fa-solid fa-triangle-exclamation ml-1"></i>${esc(f.layover)}</div>` : ''}
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-xl">
+                <span class="text-slate-600">הזמנה:</span>
+                <strong class="font-mono text-ocean-900">${esc(f.ref)}</strong>
+                <button type="button" data-ref="${esc(f.ref)}" class="copy-btn bg-teal-600 hover:bg-teal-700 text-white font-bold px-2.5 py-1 rounded-lg">העתק</button>
+              </div>
+              ${f.note ? `<span class="text-emerald-700 font-semibold">${esc(f.note)}</span>` : ''}
+            </div>
+          </article>
+        `).join('');
+
+        grid.querySelectorAll('.copy-btn').forEach((btn) => {
+          btn.addEventListener('click', () => copyRef(btn.getAttribute('data-ref')));
+        });
+      }
+
+      // Render Hotels
+      function renderHotels() {
+        const grid = document.getElementById('hotels-grid');
+        grid.innerHTML = HOTELS_CARDS.map((h) => `
+          <article class="glass-card rounded-3xl overflow-hidden flex flex-col">
+            <div class="relative h-44 img-fallback">
+              <img src="${esc(h.img)}" alt="${esc(h.name)}" loading="lazy" onerror="this.style.display='none'" class="w-full h-full object-cover" />
+              <div class="absolute inset-0 bg-gradient-to-t from-ocean-950/70 via-transparent to-transparent"></div>
+              <span class="absolute top-3 right-3 px-3 py-1 rounded-full text-xs font-bold bg-white/90 text-ocean-900 shadow">${esc(h.island)}</span>
+              <span class="absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-bold ${h.paid ? 'bg-emerald-500 text-white' : 'bg-amber-500 text-white'} shadow">${h.paid ? 'שולם ✓' : 'טרם שולם'}</span>
+              <div class="absolute bottom-3 right-3 left-3 text-white">
+                <h3 class="font-black text-lg leading-tight">${esc(h.name)}</h3>
+                <div class="text-xs text-teal-100 mt-0.5">${esc(h.dates)}</div>
+              </div>
+            </div>
+            <div class="p-4 space-y-2 text-xs sm:text-sm flex-1 flex flex-col justify-between">
+              <div class="space-y-1.5">
+                <div class="text-slate-700 font-semibold"><i class="fa-solid fa-bed text-teal-600 ml-1.5"></i>${esc(h.room)}</div>
+                <div class="${h.cancelUrgent ? 'text-amber-700 font-bold' : 'text-slate-500'}"><i class="fa-solid fa-calendar-xmark ml-1.5"></i>${esc(h.cancel)}</div>
+              </div>
+              <div class="pt-3 mt-2 border-t border-slate-100 flex items-center justify-between">
+                <span class="font-black text-ocean-900">${esc(h.priceText)}</span>
+                <button type="button" data-view="budget" class="app-nav-trigger text-xs font-bold text-teal-700 hover:underline">ניהול תשלום ←</button>
+              </div>
+            </div>
+          </article>
+        `).join('');
+
+        grid.querySelectorAll('.app-nav-trigger').forEach((btn) => {
+          btn.addEventListener('click', () => switchView(btn.getAttribute('data-view')));
+        });
+      }
+
+      // Render Transport
+      let activeTr = 'transfers';
+      function renderTransport() {
+        const items = TRANSPORT_DATA[activeTr] || [];
+        document.getElementById('transport-content').innerHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${items.map((item) => `
+              <article class="glass-card rounded-3xl p-5 border border-slate-200/80 flex flex-col justify-between">
+                <div>
+                  <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
+                    <h3 class="font-black text-base text-ocean-900">${esc(item.title)}</h3>
+                    <span class="px-2.5 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-200 text-[11px] font-bold">${esc(item.badge)}</span>
+                  </div>
+                  ${item.duration ? `<div class="text-xs font-semibold text-slate-500 mb-1"><i class="fa-regular fa-clock ml-1"></i>${esc(item.duration)}</div>` : ''}
+                  <div class="bg-ocean-900/5 text-ocean-900 font-extrabold text-sm px-3 py-2 rounded-xl my-2.5">${esc(item.price)}</div>
+                  ${item.provider ? `<div class="text-xs font-semibold text-teal-800 mb-1.5">${esc(item.provider)}</div>` : ''}
+                </div>
+                <p class="text-xs text-slate-600 leading-relaxed pt-2 border-t border-slate-100">${esc(item.tip)}</p>
+              </article>
+            `).join('')}
+          </div>
+        `;
+      }
+      document.getElementById('transport-tabs').addEventListener('click', (e) => {
+        const tab = e.target.closest('.tr-tab');
+        if (!tab) return;
+        activeTr = tab.getAttribute('data-tr');
+        document.querySelectorAll('.tr-tab').forEach((t) => {
+          t.className = 'tr-tab px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold ' + (t === tab ? 'pill-active' : 'bg-white text-slate-700 border border-slate-200');
+        });
+        renderTransport();
+      });
+
+      // Render Recommendations
+      let activeDest = 'samui';
+      function renderRecommendations() {
+        const cards = RECOMMENDATIONS[activeDest] || [];
+        document.getElementById('rec-grid').innerHTML = cards.map((c) => `
+          <article class="glass-card rounded-3xl overflow-hidden flex flex-col">
+            <div class="relative h-44 img-fallback">
+              <img src="${esc(c.img)}" alt="${esc(c.title)}" loading="lazy" onerror="this.style.display='none'" class="w-full h-full object-cover" />
+              <div class="absolute inset-0 bg-gradient-to-t from-ocean-950/65 via-transparent to-transparent"></div>
+              <span class="absolute top-3 right-3 px-3 py-1 rounded-full bg-white/90 text-ocean-900 text-[11px] font-bold shadow">${esc(c.badge)}</span>
+              <h3 class="absolute bottom-3 right-3 left-3 font-black text-lg text-white leading-tight">${esc(c.title)}</h3>
+            </div>
+            <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+              <p class="text-sm text-slate-600 leading-relaxed">${esc(c.tip)}</p>
+              <div class="text-xs font-bold text-teal-800 bg-teal-50 px-3 py-1.5 rounded-xl self-start">${esc(c.price)}</div>
+            </div>
+          </article>
+        `).join('');
+      }
+      document.getElementById('rec-tabs').addEventListener('click', (e) => {
+        const tab = e.target.closest('.rec-tab');
+        if (!tab) return;
+        activeDest = tab.getAttribute('data-dest');
+        document.querySelectorAll('.rec-tab').forEach((t) => {
+          t.className = 'rec-tab px-5 py-2.5 rounded-2xl font-bold text-sm ' + (t === tab ? 'pill-active' : 'bg-white text-slate-700 border border-slate-200');
+        });
+        renderRecommendations();
+      });
+
+      // Render Timeline
+      function renderTimeline() {
+        const list = document.getElementById('timeline-list');
+        list.innerHTML = TIMELINE_ITEMS.map((item) => {
+          const dot = item.kind === 'paid' ? 'bg-emerald-500' : item.kind === 'unpaid' ? 'bg-amber-500' : 'bg-teal-600';
+          const badge = item.kind === 'paid'
+            ? '<span class="text-xs font-bold bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full">שולם</span>'
+            : item.kind === 'unpaid'
+              ? '<span class="text-xs font-bold bg-amber-100 text-amber-800 px-3 py-1 rounded-full">טרם שולם</span>'
+              : '<span class="text-xs font-bold bg-teal-100 text-teal-800 px-3 py-1 rounded-full">טיסה</span>';
+          return `
+            <div class="relative">
+              <span class="absolute -right-[34px] sm:-right-[42px] top-4 w-5 h-5 rounded-full ${dot} border-4 border-white shadow"></span>
+              <div class="glass-card rounded-2xl p-4 sm:p-5">
+                <div class="flex flex-wrap justify-between items-center gap-2">
+                  <span class="text-xs font-extrabold text-ocean-900 bg-slate-100 px-3 py-1 rounded-full">${esc(item.date)}</span>
+                  ${badge}
+                </div>
+                <h3 class="font-black text-base sm:text-lg text-ocean-900 mt-2">${esc(item.title)}</h3>
+                <p class="text-xs sm:text-sm text-slate-600 mt-1">${esc(item.desc)}</p>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Budget State & Chart
+      let budgetItems = loadJSON(KEYS.budget, DEFAULT_BUDGET);
+      if (!Array.isArray(budgetItems) || !budgetItems.length) budgetItems = DEFAULT_BUDGET.slice();
+      let activeCat = 'all';
+      let chart = null;
+
+      let simState = loadJSON(KEYS.sim, { usd: 150, days: 15, rate: 3.3 });
+      const simUsdEl = document.getElementById('sim-usd');
+      const simDaysEl = document.getElementById('sim-days');
+      const simRateEl = document.getElementById('sim-rate');
+      simUsdEl.value = simState.usd;
+      simDaysEl.value = simState.days;
+      simRateEl.value = simState.rate;
+
+      function getLivingCost() {
+        const usd = Math.max(0, Number(simUsdEl.value) || 0);
+        const days = Math.max(1, Number(simDaysEl.value) || 1);
+        const rate = Math.max(0.1, Number(simRateEl.value) || 3.3);
+        return usd * days * rate;
+      }
+
+      function updateChart(paid, unpaid, living) {
+        const canvas = document.getElementById('budgetChart');
+        const fallback = document.getElementById('chart-fallback');
+        if (typeof Chart === 'undefined') {
+          canvas.classList.add('hidden');
+          fallback.classList.remove('hidden');
+          return;
+        }
+        const data = [Math.max(0, paid), Math.max(0, unpaid), Math.max(0, living)];
+        if (!chart) {
+          chart = new Chart(canvas.getContext('2d'), {
+            type: 'doughnut',
+            data: {
+              labels: ['שולם', 'טרם שולם', 'מחיה'],
+              datasets: [{
+                data,
+                backgroundColor: ['#10b981', '#f59e0b', '#0d9488'],
+                borderWidth: 0
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: true,
+              cutout: '68%',
+              plugins: { legend: { display: false } }
+            }
+          });
+        } else {
+          chart.data.datasets[0].data = data;
+          chart.update();
+        }
+      }
+
+      function renderBudget() {
+        const tbody = document.getElementById('budget-tbody');
+        const visible = activeCat === 'all' ? budgetItems : budgetItems.filter((i) => i.category === activeCat);
+
+        tbody.innerHTML = visible.map((item) => {
+          const isPaid = item.status === 'paid';
+          const statusBtn = `
+            <button type="button" data-toggle-id="${item.id}" class="px-2.5 py-1 rounded-full text-xs font-bold transition ${isPaid ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200' : 'bg-amber-100 text-amber-800 hover:bg-amber-200'}">
+              ${isPaid ? 'שולם ✓' : 'טרם שולם'}
+            </button>
+          `;
+          const bothHint = item.bothTotal ? `<div class="text-[11px] text-slate-400">סה"כ לשנינו: ${formatILS(item.bothTotal)}</div>` : '';
+          return `
+            <tr class="hover:bg-teal-50/40 transition">
+              <td class="p-4 font-bold text-ocean-900">${esc(item.name)}</td>
+              <td class="p-4"><span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">${esc(CAT_NAMES[item.category] || item.category)}</span></td>
+              <td class="p-4 text-xs text-slate-600">
+                <div class="font-semibold text-slate-800">${esc(item.date || '')}</div>
+                <div>${esc(item.note || '')}</div>
+              </td>
+              <td class="p-4">${statusBtn}</td>
+              <td class="p-4 font-black text-ocean-900">${formatILS(item.perPerson)}${bothHint}</td>
+              <td class="p-4 text-center whitespace-nowrap">
+                <button type="button" data-edit-id="${item.id}" class="text-teal-700 hover:bg-teal-50 p-2 rounded-lg" title="עריכה"><i class="fa-solid fa-pen"></i></button>
+                ${item.custom ? `<button type="button" data-del-id="${item.id}" class="text-rose-600 hover:bg-rose-50 p-2 rounded-lg" title="מחיקה"><i class="fa-solid fa-trash"></i></button>` : ''}
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        tbody.querySelectorAll('[data-toggle-id]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = Number(btn.getAttribute('data-toggle-id'));
+            const item = budgetItems.find((x) => x.id === id);
+            if (!item) return;
+            item.status = item.status === 'paid' ? 'unpaid' : 'paid';
+            saveJSON(KEYS.budget, budgetItems);
+            renderBudget();
+            showToast('סטטוס עודכן');
+          });
+        });
+
+        tbody.querySelectorAll('[data-edit-id]').forEach((btn) => {
+          btn.addEventListener('click', () => openModal(Number(btn.getAttribute('data-edit-id'))));
+        });
+
+        tbody.querySelectorAll('[data-del-id]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = Number(btn.getAttribute('data-del-id'));
+            budgetItems = budgetItems.filter((x) => x.id !== id);
+            saveJSON(KEYS.budget, budgetItems);
+            renderBudget();
+            showToast('הוצאה נמחקה');
+          });
+        });
+
+        const fixed = budgetItems.reduce((s, x) => s + (Number(x.perPerson) || 0), 0);
+        const paid = budgetItems.filter((x) => x.status === 'paid').reduce((s, x) => s + (Number(x.perPerson) || 0), 0);
+        const unpaidItems = budgetItems.filter((x) => x.status !== 'paid');
+        const unpaid = unpaidItems.reduce((s, x) => s + (Number(x.perPerson) || 0), 0);
+        const living = getLivingCost();
+        const total = fixed + living;
+        const pct = fixed > 0 ? Math.round((paid / fixed) * 100) : 0;
+
+        document.getElementById('kpi-fixed').textContent = formatILS(fixed);
+        document.getElementById('kpi-paid').textContent = formatILS(paid);
+        document.getElementById('kpi-paid-pct').textContent = pct + '% מהקבוע';
+        document.getElementById('kpi-unpaid').textContent = formatILS(unpaid);
+        document.getElementById('kpi-unpaid-list').textContent = unpaidItems.length ? unpaidItems.map((x) => x.name.split(' ')[0]).join(', ') : 'הכל שולם ✓';
+        document.getElementById('kpi-total').textContent = formatILS(total);
+        document.getElementById('kpi-living-note').textContent = 'כולל ' + formatILS(living) + ' מחיה';
+
+        document.getElementById('summary-fixed').textContent = formatILS(fixed);
+        document.getElementById('summary-paid').textContent = 'שולם: ' + formatILS(paid);
+        document.getElementById('summary-unpaid').textContent = 'יתרה: ' + formatILS(unpaid);
+
+        document.getElementById('legend-paid').textContent = formatILS(paid);
+        document.getElementById('legend-unpaid').textContent = formatILS(unpaid);
+        document.getElementById('legend-living').textContent = formatILS(living);
+
+        document.getElementById('hero-kpi-total').textContent = formatILS(total);
+        document.getElementById('hero-kpi-paid').textContent = formatILS(paid);
+        document.getElementById('hero-kpi-unpaid').textContent = formatILS(unpaid);
+
+        const usd = Number(simUsdEl.value) || 0;
+        const days = Number(simDaysEl.value) || 1;
+        const rate = Number(simRateEl.value) || 3.3;
+        document.getElementById('sim-usd-val').textContent = String(usd);
+        document.getElementById('sim-formula').textContent = `${days} ימים × $${usd} × ${rate} ₪`;
+        document.getElementById('sim-living').textContent = formatILS(living);
+        document.getElementById('sim-total').textContent = formatILS(total);
+
+        updateChart(paid, unpaid, living);
+      }
+
+      document.getElementById('category-pills').addEventListener('click', (e) => {
+        const pill = e.target.closest('.cat-pill');
+        if (!pill) return;
+        activeCat = pill.getAttribute('data-cat');
+        document.querySelectorAll('.cat-pill').forEach((p) => {
+          p.className = 'cat-pill px-3 py-1.5 rounded-xl text-xs font-bold ' + (p === pill ? 'pill-active' : 'text-slate-600');
+        });
+        renderBudget();
+      });
+
+      function onSimChange() {
+        saveJSON(KEYS.sim, {
+          usd: Number(simUsdEl.value) || 150,
+          days: Number(simDaysEl.value) || 15,
+          rate: Number(simRateEl.value) || 3.3
+        });
+        renderBudget();
+      }
+      simUsdEl.addEventListener('input', onSimChange);
+      simDaysEl.addEventListener('input', onSimChange);
+      simRateEl.addEventListener('input', onSimChange);
+
+      document.getElementById('reset-budget-btn').addEventListener('click', () => {
+        budgetItems = DEFAULT_BUDGET.map((x) => Object.assign({}, x));
+        saveJSON(KEYS.budget, budgetItems);
+        renderBudget();
+        showToast('התקציב אופס לברירת מחדל');
+      });
+
+      // Modal for Add / Edit
+      const modal = document.getElementById('budget-modal');
+      let editingId = null;
+      let modalStatus = 'paid';
+
+      function setModalStatus(st) {
+        modalStatus = st;
+        const paidBtn = document.getElementById('status-paid-btn');
+        const unpaidBtn = document.getElementById('status-unpaid-btn');
+        if (st === 'paid') {
+          paidBtn.className = 'py-2 rounded-xl text-sm font-bold border bg-emerald-600 text-white border-emerald-600';
+          unpaidBtn.className = 'py-2 rounded-xl text-sm font-bold border bg-white text-slate-700 border-slate-300';
+        } else {
+          unpaidBtn.className = 'py-2 rounded-xl text-sm font-bold border bg-amber-500 text-white border-amber-500';
+          paidBtn.className = 'py-2 rounded-xl text-sm font-bold border bg-white text-slate-700 border-slate-300';
+        }
+      }
+
+      function updateModalPerPerson() {
+        const amt = Math.max(0, Number(document.getElementById('modal-amount').value) || 0);
+        const mode = document.querySelector('input[name="amount-mode"]:checked').value;
+        const per = mode === 'both' ? amt / 2 : amt;
+        document.getElementById('modal-per-person').textContent = 'סכום לאדם: ' + formatILS(per);
+      }
+
+      function openModal(idOrNull, presetCat) {
+        editingId = idOrNull;
+        const nameGroup = document.getElementById('modal-name-group');
+        if (idOrNull === null) {
+          document.getElementById('modal-tag').textContent = 'הוצאה חדשה';
+          document.getElementById('modal-heading').textContent = 'הוסף הוצאה';
+          nameGroup.classList.remove('hidden');
+          document.getElementById('modal-name').value = '';
+          document.getElementById('modal-cat').value = presetCat || 'transport';
+          document.getElementById('modal-date').value = '';
+          document.getElementById('modal-amount').value = '';
+          document.getElementById('modal-note').value = '';
+          document.querySelector('input[name="amount-mode"][value="both"]').checked = true;
+          setModalStatus('unpaid');
+        } else {
+          const item = budgetItems.find((x) => x.id === idOrNull);
+          if (!item) return;
+          document.getElementById('modal-tag').textContent = 'עריכת תשלום';
+          document.getElementById('modal-heading').textContent = item.name;
+          if (item.custom) {
+            nameGroup.classList.remove('hidden');
+            document.getElementById('modal-name').value = item.name;
+          } else {
+            nameGroup.classList.add('hidden');
+          }
+          document.getElementById('modal-cat').value = item.category;
+          document.getElementById('modal-date').value = item.date || '';
+          document.getElementById('modal-note').value = item.note || '';
+          if (item.bothTotal) {
+            document.querySelector('input[name="amount-mode"][value="both"]').checked = true;
+            document.getElementById('modal-amount').value = item.bothTotal;
+          } else {
+            document.querySelector('input[name="amount-mode"][value="person"]').checked = true;
+            document.getElementById('modal-amount').value = item.perPerson;
+          }
+          setModalStatus(item.status);
+        }
+        updateModalPerPerson();
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeModal() {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      document.getElementById('open-add-btn').addEventListener('click', () => openModal(null, 'transport'));
+      document.getElementById('transport-add-expense-btn').addEventListener('click', () => {
+        switchView('budget');
+        openModal(null, 'transport');
+      });
+      document.getElementById('modal-close').addEventListener('click', closeModal);
+      document.getElementById('modal-cancel').addEventListener('click', closeModal);
+      document.getElementById('status-paid-btn').addEventListener('click', () => setModalStatus('paid'));
+      document.getElementById('status-unpaid-btn').addEventListener('click', () => setModalStatus('unpaid'));
+      document.getElementById('modal-amount').addEventListener('input', updateModalPerPerson);
+      document.querySelectorAll('input[name="amount-mode"]').forEach((r) => r.addEventListener('change', updateModalPerPerson));
+
+      document.getElementById('modal-save').addEventListener('click', () => {
+        const amt = Math.max(0, Number(document.getElementById('modal-amount').value) || 0);
+        const mode = document.querySelector('input[name="amount-mode"]:checked').value;
+        const perPerson = mode === 'both' ? amt / 2 : amt;
+        const bothTotal = mode === 'both' ? amt : null;
+        const cat = document.getElementById('modal-cat').value;
+        const date = document.getElementById('modal-date').value.trim();
+        const note = document.getElementById('modal-note').value.trim();
+
+        if (editingId === null) {
+          const name = document.getElementById('modal-name').value.trim() || 'הוצאת מעבורת / נסיעה';
+          budgetItems.push({
+            id: Date.now(),
+            name,
+            category: cat,
+            date,
+            note,
+            status: modalStatus,
+            perPerson,
+            bothTotal,
+            custom: true
+          });
+          showToast('הוצאה נוספה');
+        } else {
+          const item = budgetItems.find((x) => x.id === editingId);
+          if (item) {
+            if (item.custom) {
+              const nm = document.getElementById('modal-name').value.trim();
+              if (nm) item.name = nm;
+            }
+            item.category = cat;
+            item.date = date;
+            item.note = note;
+            item.status = modalStatus;
+            item.perPerson = perPerson;
+            item.bothTotal = bothTotal;
+          }
+          showToast('השינויים נשמרו');
+        }
+        saveJSON(KEYS.budget, budgetItems);
+        renderBudget();
+        closeModal();
+      });
+
+      // Checklist
+      let checklist = loadJSON(KEYS.checklist, DEFAULT_CHECKLIST);
+      if (!Array.isArray(checklist) || !checklist.length) checklist = DEFAULT_CHECKLIST.slice();
+
+      function renderChecklist() {
+        const groups = {};
+        checklist.forEach((t) => {
+          if (!groups[t.cat]) groups[t.cat] = [];
+          groups[t.cat].push(t);
+        });
+
+        const container = document.getElementById('checklist-groups');
+        container.innerHTML = Object.keys(groups).map((cat) => `
+          <div class="bg-white rounded-2xl p-4 border border-slate-200/90">
+            <h3 class="font-black text-sm text-ocean-900 mb-3">${esc(cat)}</h3>
+            <div class="space-y-2">
+              ${groups[cat].map((t) => `
+                <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 ${t.done ? 'task-done' : ''}">
+                  <label class="flex items-center gap-2.5 cursor-pointer flex-1 text-sm">
+                    <input type="checkbox" data-chk-id="${esc(t.id)}" ${t.done ? 'checked' : ''} class="w-4 h-4 accent-teal-600 rounded" />
+                    <span class="task-label font-semibold text-slate-800">${esc(t.text)}</span>
+                  </label>
+                  <button type="button" data-chk-del="${esc(t.id)}" class="text-slate-400 hover:text-rose-600 px-1.5" title="מחק"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `).join('');
+
+        container.querySelectorAll('[data-chk-id]').forEach((box) => {
+          box.addEventListener('change', () => {
+            const item = checklist.find((x) => x.id === box.getAttribute('data-chk-id'));
+            if (item) {
+              item.done = box.checked;
+              saveJSON(KEYS.checklist, checklist);
+              renderChecklist();
+            }
+          });
+        });
+
+        container.querySelectorAll('[data-chk-del]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            checklist = checklist.filter((x) => x.id !== btn.getAttribute('data-chk-del'));
+            saveJSON(KEYS.checklist, checklist);
+            renderChecklist();
+          });
+        });
+
+        const total = checklist.length;
+        const done = checklist.filter((x) => x.done).length;
+        const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+        document.getElementById('checklist-count').textContent = `${done} מתוך ${total} הושלמו`;
+        document.getElementById('checklist-pct').textContent = pct + '%';
+        document.getElementById('checklist-bar').style.width = pct + '%';
+        document.getElementById('hub-checklist-sub').textContent = `${done}/${total} הושלמו • נשמר`;
+      }
+
+      document.getElementById('checklist-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('checklist-input');
+        const text = input.value.trim();
+        if (!text) return;
+        checklist.push({
+          id: 't_' + Date.now(),
+          cat: document.getElementById('checklist-cat').value,
+          text,
+          done: false
+        });
+        input.value = '';
+        saveJSON(KEYS.checklist, checklist);
+        renderChecklist();
+        showToast('משימה נוספה');
+      });
+
+      // Initial Render
+      renderFlights();
+      renderHotels();
+      renderTransport();
+      renderRecommendations();
+      renderTimeline();
+      renderBudget();
+      renderChecklist();
     })();
   </script>
 </body>
