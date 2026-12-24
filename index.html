@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>תאילנד 2027 — תכנון טיול, מלונות ותקציב</title>
+  <style>
+    :root {
+      --bg: #07191d;
+      --surface: #0e282f;
+      --surface-2: #143640;
+      --accent: #14b8a6;
+      --accent-2: #f59e0b;
+      --text: #f0fdfa;
+      --muted: #99f6e4;
+      --border: rgba(255, 255, 255, 0.12);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top right, #115e59, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .container { max-width: 1040px; margin: 0 auto; }
+    .hero {
+      background: rgba(14, 40, 47, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      margin-bottom: 18px;
+    }
+    h1 { margin: 0 0 8px; font-size: 1.8rem; }
+    .sub { color: var(--muted); margin: 0 0 16px; }
+    .countdown {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    .cd-box {
+      background: var(--surface-2);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+    }
+    .cd-num { font-size: 1.6rem; font-weight: 700; color: var(--accent-2); }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .kpi-label { font-size: 0.85rem; color: var(--muted); }
+    .kpi-val { font-size: 1.5rem; font-weight: 700; margin-top: 4px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    .card h2 { margin: 0 0 14px; font-size: 1.25rem; }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    button {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 14px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    button.primary {
+      background: var(--accent);
+      color: #042f2e;
+      font-weight: 700;
+      border: none;
+    }
+    table { width: 100%; border-collapse: collapse; }
+    th, td {
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+      font-size: 0.92rem;
+    }
+    .badge-paid {
+      background: rgba(20, 184, 166, 0.2);
+      color: #5eead4;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+    }
+    .badge-due {
+      background: rgba(245, 158, 11, 0.2);
+      color: #fcd34d;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .item-box {
+      background: var(--surface-2);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    input, select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .add-form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="hero">
+      <h1>תאילנד 2027 — תכנון טיול, מלונות ותקציב</h1>
+      <p class="sub">המראה: 18/01/2027 בשעה 20:20 | חזרה: 03/02/2027</p>
+      <div class="countdown" id="countdown"></div>
+    </section>
+
+    <section class="kpis" id="kpis"></section>
+
+    <section class="card">
+      <h2>טיסות והזמנות</h2>
+      <div class="grid-2">
+        <div class="item-box"><strong>TLV → BKK (LY081)</strong><br />18/01/2027 20:20 → 19/01 12:30+1 | הזמנה: YAMXVX</div>
+        <div class="item-box"><strong>BKK → USM</strong><br />19/01/2027 19:15 → 20:25 | הזמנה: 1146-213-700</div>
+        <div class="item-box"><strong>USM → HKT</strong><br />28/01/2027 12:30 → 13:30 | הזמנה: 1144-352-973</div>
+        <div class="item-box"><strong>HKT → TLV (LY088)</strong><br />03/02/2027 14:30 → 20:40 | הזמנה: YAMXVX</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>תקציב, תשלומים ונסיעות / שונות</h2>
+      <div class="toolbar">
+        <button onclick="setFilter('all')">הכל</button>
+        <button onclick="setFilter('flights')">טיסות</button>
+        <button onclick="setFilter('hotels')">מלונות</button>
+        <button onclick="setFilter('activities')">אטרקציות</button>
+        <button onclick="setFilter('misc')">נסיעות / שונות</button>
+      </div>
+      <form class="add-form" onsubmit="addExpense(event)">
+        <input id="expTitle" placeholder="למשל: מעבורת לקופנגן" required />
+        <select id="expCat">
+          <option value="misc">נסיעות / שונות</option>
+          <option value="flights">טיסות</option>
+          <option value="hotels">מלונות</option>
+          <option value="activities">אטרקציות</option>
+        </select>
+        <input id="expAmount" type="number" step="1" min="0" placeholder="סכום (₪)" required />
+        <select id="expSplit">
+          <option value="pair">לשנינו (חלק ב-2)</option>
+          <option value="person">לאדם</option>
+        </select>
+        <select id="expPaid">
+          <option value="false">טרם שולם</option>
+          <option value="true">שולם</option>
+        </select>
+        <button class="primary" type="submit">+ הוסף</button>
+      </form>
+      <table>
+        <thead>
+          <tr>
+            <th>פריט</th>
+            <th>קטגוריה</th>
+            <th>לאדם (₪)</th>
+            <th>סטטוס</th>
+            <th>פעולה</th>
+          </tr>
+        </thead>
+        <tbody id="budgetBody"></tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>צ'ק-ליסט לפני טיסה</h2>
+      <div id="checklist"></div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'thailand_2027_state_v1';
+    const defaultState = {
+      filter: 'all',
+      expenses: [
+        { id: 1, title: 'טיסות אל על', cat: 'flights', perPerson: 3758, paid: true },
+        { id: 2, title: 'טיסות פנים', cat: 'flights', perPerson: 774, paid: true },
+        { id: 3, title: 'ARKbar Beach Club (19-21/01)', cat: 'hotels', perPerson: 470, paid: false },
+        { id: 4, title: 'Ventus Phangan (21-24/01)', cat: 'hotels', perPerson: 968, paid: true },
+        { id: 5, title: 'Avani Chaweng (24-28/01)', cat: 'hotels', perPerson: 2093, paid: true },
+        { id: 6, title: 'Four Points Phuket (28/01-03/02)', cat: 'hotels', perPerson: 2700, paid: true },
+        { id: 7, title: 'Yuna Beach (29/01 14:00)', cat: 'activities', perPerson: 493, paid: true }
+      ],
+      checklist: [
+        { text: 'דרכונים בתוקף (לפחות 6 חודשים)', done: false },
+        { text: 'ביטוח נסיעות ואתגרי', done: false },
+        { text: 'כרטיסי טיסה ואישורי מלונות באופליין', done: false },
+        { text: 'מזומן באט / כרטיס ללא עמלות המרה', done: false }
+      ]
+    };
+
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || defaultState;
+    const catLabels = { flights: 'טיסות', hotels: 'מלונות', activities: 'אטרקציות', misc: 'נסיעות / שונות' };
+
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      render();
+    }
+    function setFilter(f) { state.filter = f; save(); }
+    function togglePaid(id) {
+      const item = state.expenses.find(e => e.id === id);
+      if (item) item.paid = !item.paid;
+      save();
+    }
+    function addExpense(ev) {
+      ev.preventDefault();
+      const title = document.getElementById('expTitle').value.trim();
+      const cat = document.getElementById('expCat').value;
+      const raw = Number(document.getElementById('expAmount').value || 0);
+      const split = document.getElementById('expSplit').value;
+      const paid = document.getElementById('expPaid').value === 'true';
+      const perPerson = split === 'pair' ? Math.round(raw / 2) : raw;
+      state.expenses.push({ id: Date.now(), title, cat, perPerson, paid });
+      ev.target.reset();
+      save();
+    }
+    function toggleCheck(i) {
+      state.checklist[i].done = !state.checklist[i].done;
+      save();
+    }
+
+    function render() {
+      const total = state.expenses.reduce((s, e) => s + e.perPerson, 0);
+      const paid = state.expenses.filter(e => e.paid).reduce((s, e) => s + e.perPerson, 0);
+      const due = total - paid;
+      document.getElementById('kpis').innerHTML = `
+        <div class="kpi"><div class="kpi-label">סה"כ לאדם</div><div class="kpi-val">₪${total.toLocaleString()}</div></div>
+        <div class="kpi"><div class="kpi-label">שולם לאדם</div><div class="kpi-val">₪${paid.toLocaleString()}</div></div>
+        <div class="kpi"><div class="kpi-label">יתרה לתשלום</div><div class="kpi-val">₪${due.toLocaleString()}</div></div>
+      `;
+
+      const rows = state.expenses.filter(e => state.filter === 'all' || e.cat === state.filter);
+      document.getElementById('budgetBody').innerHTML = rows.map(e => `
+        <tr>
+          <td>${e.title}</td>
+          <td>${catLabels[e.cat] || e.cat}</td>
+          <td>₪${e.perPerson.toLocaleString()}</td>
+          <td><span class="${e.paid ? 'badge-paid' : 'badge-due'}">${e.paid ? 'שולם' : 'טרם שולם'}</span></td>
+          <td><button onclick="togglePaid(${e.id})">${e.paid ? 'סמן כלא שולם' : 'סמן כשולם'}</button></td>
+        </tr>
+      `).join('');
+
+      document.getElementById('checklist').innerHTML = state.checklist.map((c, i) => `
+        <label class="check-row">
+          <input type="checkbox" ${c.done ? 'checked' : ''} onchange="toggleCheck(${i})" />
+          <span style="${c.done ? 'text-decoration:line-through;opacity:.65' : ''}">${c.text}</span>
+        </label>
+      `).join('');
+    }
+
+    function updateCountdown() {
+      const target = new Date('2027-01-18T20:20:00+02:00').getTime();
+      const diff = Math.max(0, target - Date.now());
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff % 86400000) / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      document.getElementById('countdown').innerHTML = [
+        ['ימים', d], ['שעות', h], ['דקות', m], ['שניות', s]
+      ].map(([l, v]) => `<div class="cd-box"><div class="cd-num">${v}</div><div>${l}</div></div>`).join('');
+    }
+
+    render();
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+  </script>
+</body>
+</html>
